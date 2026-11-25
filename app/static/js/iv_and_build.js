@@ -5,6 +5,7 @@ const NOTE_TYPE_ORDER = ["REWORK_SUMMARY", "CURRENT_TEST", "FAST_CART_NUMBER", "
 const ILLEGAL_FILENAME_CHARACTERS = ['<', '>', ':', '"', '/', '\\', '|', '?', '*'];
 const PART_TYPES_WITH_UNIMPORTANT_LOTS = ["MISC", "CONNECTOR"];
 
+
 function sortPartsContainer() {
 	const container = document.getElementById("actual-parts-container");
 	const rows = Array.from(container.querySelectorAll(".part-row"));
@@ -23,6 +24,7 @@ function sortPartsContainer() {
 
 	sorted.forEach(row => container.appendChild(row));
 }
+
 
 function sortNotesContainer() {
 	const container = document.getElementById("actual-notes-container");
@@ -155,6 +157,7 @@ function sanitizeInput(input, restrictedChars, upperCase) {
 	input.value = val;
 }
 
+
 function toggleDiodeRow(selectedElem) {
 	const partRow = selectedElem.closest('.part-row');
 	const diodeRow = partRow.querySelector('.diode-row');
@@ -169,6 +172,7 @@ function toggleDiodeRow(selectedElem) {
 	});
 }
 
+
 function togglePcbRow(selectedElem) {
 	const partRow = selectedElem.closest('.part-row');
 	const pcbRow = partRow.querySelector('.pcb-row');
@@ -182,6 +186,7 @@ function togglePcbRow(selectedElem) {
 		elem.disabled = !isPcb;
 	});
 }
+
 
 function toggleDefaultLotByPartType(selectedPartType) {
 	const partRow = selectedPartType.closest('.part-row');
@@ -201,6 +206,7 @@ function toggleDefaultLotByPartType(selectedPartType) {
 		lotSelect.value = "Choose";
 	}
 }
+
 
 document.addEventListener("DOMContentLoaded", () => {
 	document.body.addEventListener("change", (e) => {
@@ -326,6 +332,7 @@ document.addEventListener("htmx:afterSwap", function (event) {
     addTimerToConfirmPageIfYellowFlagsFound(yellowFlagsFound);
 });
 
+
 function toggleSecretFileUploadContainer(fileUploadContainer, currentDisplayType) {
 	if (currentDisplayType == "none") {
 		fileUploadContainer.style.display = "grid"
@@ -387,3 +394,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	document.querySelectorAll('.slider').forEach(updateSlider);
 });
+
+
+document.addEventListener("click", async (e) => {
+    const link = e.target.closest(".open-file");
+    if (!link) return;
+    e.preventDefault();
+
+    const r = await fetch("/open_file", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({path: link.dataset.path})
+    });
+    const data = await r.json();
+    if (!data.ok) alert(data.error);
+});
+
+
+async function openFile(name) {
+	const r = await fetch("/open_file", {
+		method: "POST",
+		headers: {"Content-Type": "application/json"},
+		body: JSON.stringify({file_name: name})
+	});
+	const data = await r.json();
+	if (!data.ok) alert(data.error);
+}

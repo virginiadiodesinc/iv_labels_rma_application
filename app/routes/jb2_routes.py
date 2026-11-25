@@ -1,5 +1,8 @@
-from flask import Blueprint, request, render_template
+import os
+from flask import Blueprint, request, render_template, current_app, jsonify
 from app.db import JB2_queries as jb2
+from app.services import doc_index
+
 
 jb2_bp = Blueprint("jb2", __name__)
 
@@ -44,9 +47,9 @@ def get_individual_jb2_part_info():
 	"""
 	part_name = request.args.get("searched-part-name")
 	part = jb2.get_part_info(part_name)
-	part_info = {"part_name": part[0], "part_type": part[1]}
+	print(part)
 	
-	return render_template("partials/search/searched-part-list.html", searched_part=part_info)
+	return render_template("partials/search/searched-part-list.html", searched_part=part)
 
 @jb2_bp.get("/get_jb2_bom_from_build_name/")
 def get_jb2_bom_from_build_name():
@@ -82,7 +85,17 @@ def get_jb2_bom_from_build_name():
 		if (index > 0):
 			sub_part["starting_index"] += len(sub_parts[index-1]["sub_parts"])
 
-	return render_template("partials/search/bom-parts-list.html", build_name=build_name, bom_parts=parts, sub_parts=sub_parts)
+	associated_doc_names = jb2.get_associated_files(build_name)
+	doc_paths = []
+
+	for doc_name in associated_doc_names:
+		doc_path = doc_index.get_file_path_from_doc_name(doc_name, current_app.config["doc_001_table"])
+		doc_paths.append(doc_path)
+
+	doc_paths = [path for path in doc_paths if path is not None]
+
+	return render_template("partials/search/bom-parts-list.html", build_name=build_name, bom_parts=parts, sub_parts=sub_parts, doc_paths=doc_paths)
+
 
 @jb2_bp.get("/search_part_lots/")
 def search_part_lots():
@@ -96,5 +109,26 @@ def search_part_lots():
 	lot = request.args.get("lot", "")
 	lot_list = jb2.get_Lots(part)
 
-
 	return render_template("partials/build-page/lot-input.html", lot_list=lot_list, current_lot=lot)
+
+
+@jb2_bp.route("/open_file", methods=["POST"])
+def open_file():
+	path = (request.get_json() or {}).get("path")
+	if not path:
+		return jsonify(ok=False, error="No path given"), 400
+
+	if not os.path.exists(path):
+		return jsonify(ok=False, error=f"File not found: {path}"), 404
+
+	ALLOWED_EXTS = {".xlsx", ".xls", ".xlsm", ".csv", ".pdf"}
+
+	if os.path.splitext(path)[1].lower() not in ALLOWED_EXTS:
+		return jsonify(ok=False, error="File type not allowed"), 400
+
+	try:
+		os.startfile(path)
+	except OSError as e:
+		return jsonify(ok=False, error=str(e)), 500
+
+	return jsonify(ok=True)

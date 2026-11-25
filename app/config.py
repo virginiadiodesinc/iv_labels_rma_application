@@ -11,6 +11,8 @@ iv_spec_directory = os.path.abspath('V:/Production/Inventory/General/SpecialDiod
 block_list_file = os.path.abspath('W:/Python3/IV and Labels/build_block_lists/block_engravings.csv')
 build_list_file = os.path.abspath('W:/Python3/IV and Labels/build_block_lists/build_list.csv')
 
+doc_001_url = "http://vdi-doc001.vdi.local/api/files"
+
 default_keithley_settings = {
 	# BASIC SETTINGS
 	"compliance_voltage": 4.0,

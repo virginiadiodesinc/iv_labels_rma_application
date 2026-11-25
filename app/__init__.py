@@ -1,7 +1,11 @@
+import logging
 import os
+import time
+import uuid
 from flask import Flask
 from app.db.models import *
-import uuid
+from app.services import doc_index
+from app import config
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
@@ -13,6 +17,7 @@ def create_app():
 
 	@return app Return value of type (Flask).
 	"""
+
 	UPLOAD_FOLDER = 'uploads'
 
 	app = Flask(
@@ -23,6 +28,15 @@ def create_app():
 
 	app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 	app.jinja_env.globals["new_uid"] = lambda: uuid.uuid4().hex[:8]
+
+	try:
+		start = time.time()
+		app.config["doc_001_table"] = doc_index.build_doc_table(config.doc_001_url)
+		print(f"Doc table built in {time.time() - start:.2f}s")
+	except Exception:
+		logging.exception("Failed to build doc table")
+		print("Failed to build doc table")
+		app.config["doc_001_url"] = None
 
 	from app.routes import (
 		build_routes, db_routes, file_handling_routes, 

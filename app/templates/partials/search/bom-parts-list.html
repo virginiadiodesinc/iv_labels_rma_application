@@ -45,4 +45,27 @@
 			</details>
 		{% endfor %}
 	{% endif %}
+
+	{% if doc_paths %}
+	<details open>
+		<summary></summary>
+		<table colspan="3">
+			<tr>
+				<th colspan="3">ASSOCIATED DOCUMENTS</th>
+			</tr>
+			{% for doc_path in doc_paths %}
+			<tr>
+				<td colspan="3">
+					<a class="selectable-text open-file" 
+						href="#"
+						data-path="{{ doc_path }}">
+						{{ doc_path }}
+					</a>
+				</td>
+			</tr>
+			{% endfor %}
+		</table>
+	</details>
+	{% endif %}
+
 </form>
