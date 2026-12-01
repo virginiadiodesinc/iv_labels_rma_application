@@ -5,6 +5,7 @@ from app.services import validate_red_flags as vrf
 from app.services import validate_yellow_flags as vyf
 from app.services import parts_service
 from app.services import print_service
+from app.services import block_sequence_service as bss
 
 save_bp = Blueprint("save", __name__)
 
@@ -205,3 +206,115 @@ def save_iv_info():
         return render_template("partials/generic/save-error.html", failure_cause=result.failure_cause), 200
 
     return render_template("partials/generic/save-success.html"), 200
+
+
+# The per-SN form copy overwrites this input with each generated SN.
+BLOCK_ID_FIELD = "block-serial-number-input"
+
+INSPECTION_RED_FLAG_CHECKS = [vrf.validate_block_identification, vrf.validate_inspection_info]
+
+
+def _sequence_inputs(form) -> dict:
+    # Keys match create_serial_number_sequence's parameter names so this can be
+    # splatted into both the validator and the builder.
+    return {
+        "lot_prefix": form.get("qc-lot-prefix", "").strip(),
+        "delimiter": form.get("qc-delimiter", "-").strip() or "-",
+        "start_sn": form.get("qc-start-sn", "").strip(),
+        "end_sn": form.get("qc-end-sn", "").strip(),
+        "suffix": form.get("qc-suffix", "").strip(),
+    }
+
+
+def _build_sequence_entries(form, sns: list[str]) -> list[dict]:
+    """One entry per SN. Each gets its own copy of the submitted form with the
+    SN swapped in, so canonical_from_form and print_block_inspection work
+    unchanged. Anything else in the form -- engraving, revision, inspection
+    fields, custom-build-suffix on the confirmed post -- carries over as-is."""
+    entries = []
+    for sn in sns:
+        sn_form = form.copy()          # ImmutableMultiDict -> mutable MultiDict
+        sn_form[BLOCK_ID_FIELD] = sn
+        canonical = fr.canonical_from_form(sn_form)
+
+        flag_ctx = vyf.FlagContext(
+            canonical=fr.with_build_name_from(canonical, "full_build_name"),
+            parts=[],
+            notes=[],
+        )
+        yellow_flags = vyf.check_yellow_flags(flag_ctx, vyf.UNIVERSAL_BLOCK_YELLOW_FLAG_CHECKS)
+
+        entries.append({
+            "sn": sn,
+            "form": sn_form,
+            "canonical": canonical,
+            "errors": vrf.validate_info(canonical, INSPECTION_RED_FLAG_CHECKS),
+            "yellow_flags": yellow_flags,
+            "yellow_flags_found": vyf.any_flag_raised(yellow_flags),
+        })
+    return entries
+
+
+@save_bp.post("/save_inspection_sequence/")
+def save_inspection_sequence():
+    confirmed = request.form.get("confirmed") == "true"
+    print_label = request.form.get("print_label") == "true"
+    seq = _sequence_inputs(request.form)
+
+    # 1. Sequence inputs themselves
+    errors = vrf.validate_sn_sequence(**seq)
+    if errors:
+        return render_template("partials/generic/red-flag-error-message.html", errors=errors), 200
+    sns = bss.create_serial_number_sequence(**seq)
+
+    # 2. Every SN must pass red flags before anything is saved -- no half-saved ranges
+    entries = _build_sequence_entries(request.form, sns)
+    errors = vrf.collapse_sequence_errors({e["sn"]: e["errors"] for e in entries})
+    if errors:
+        return render_template("partials/generic/red-flag-error-message.html", errors=errors), 200
+
+    # 3. Confirmation (count + range + grouped yellow flags + suffix input)
+    if not confirmed:
+        yellow_flags = vyf.collapse_sequence_yellow_flags({e["sn"]: e["yellow_flags"] for e in entries})
+        return render_template(
+            "partials/generic/sequence-confirmation-dialog.html",
+            sns=sns,
+            yellow_flags=yellow_flags,
+            yellow_flags_found=bool(yellow_flags),
+            print_label=print_label,
+        ), 200
+
+    # 4. Confirmed: list rebuilt and revalidated above from the live form.
+    saved, failed = [], []
+    for e in entries:
+        canonical = fr.yellow_flag(e["canonical"], e["yellow_flags_found"])
+        if e["yellow_flags_found"]:
+            canonical = fr.merge_yellow_flags(canonical, e["yellow_flags"])
+
+        result = save_orchestrator.save_inspection_info(canonical)
+        if not result.success:
+            print(e["sn"], result)
+            failed.append({"sn": e["sn"], "cause": result.failure_cause})
+            continue  # keep going; each block is independent
+        if result.warning:
+            print(e["sn"], result.warning)
+
+        print_error = None
+        if print_label:
+            # Broad catch is deliberate: the block is already saved, and one
+            # printer hiccup shouldn't abort the remaining saves. It's reported
+            # in the summary, not swallowed.
+            try:
+                print_service.print_block_inspection(e["form"])
+            except Exception as exc:
+                print(e["sn"], "print failed:", exc)
+                print_error = str(exc)
+        saved.append({"sn": e["sn"], "print_error": print_error})
+
+    return render_template(
+        "partials/generic/sequence-save-summary.html",
+        total=len(entries),
+        saved=saved,
+        failed=failed,
+        print_label=print_label,
+    ), 200

@@ -10,7 +10,7 @@
     {% endfor %}
 {% endif %}
 
-<details class="build-section" {% if is_editing or open_section == "yellow_flags" %}open{% endif %}>
+<details class="build-section" open>
     <summary>Yellow Flags ({{ active|length }})</summary>
 
     {% if is_editing %}

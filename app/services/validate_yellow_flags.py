@@ -106,7 +106,6 @@ def validate_bom_matches(build_name, part_list):
 
 
 
-
 # ---------------------------------------------------------------------------
 # Check machinery
 # ---------------------------------------------------------------------------
@@ -159,6 +158,27 @@ def any_flag_raised(yellow_flag_dict: dict) -> bool:
     return any(flag for flag, _message in yellow_flag_dict.values())
 
 
+def collapse_sequence_yellow_flags(flags_by_sn: dict[str, dict]) -> list[dict]:
+    """Raised yellow flags across a sequence, grouped by (key, message).
+
+    Returns [{"message": str, "sns": list[str] | None}], where sns=None means
+    every SN in the sequence raised it. unlisted_block_name depends only on the
+    engraving, so it's identical for every SN and collapses to one entry --
+    which also means its embedded #custom-build-suffix input renders exactly
+    once instead of once per SN (duplicate ids).
+
+    flags_by_sn must contain EVERY SN, as returned by check_yellow_flags."""
+    grouped: dict[tuple, list[str]] = {}
+    for sn, flags in flags_by_sn.items():
+        for key, (raised, message) in flags.items():
+            if raised:
+                grouped.setdefault((key, message), []).append(sn)
+
+    total = len(flags_by_sn)
+    return [
+        {"message": message, "sns": None if (total > 1 and len(sns) == total) else sns}
+        for (_key, message), sns in grouped.items()
+    ]
 # ---------------------------------------------------------------------------
 # Applicability predicates
 # ---------------------------------------------------------------------------

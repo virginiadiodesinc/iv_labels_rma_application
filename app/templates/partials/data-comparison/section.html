@@ -6,7 +6,7 @@
 {% set section = edit_sections()[section_name] %}
 {% set is_editing = (edit_section == section_name) %}
 
-<details class="build-section" {% if is_editing or open_section == section_name %}open{% endif %}>
+<details class="build-section" open>
     <summary>{{ section.title }}</summary>
 
     {% if is_editing %}

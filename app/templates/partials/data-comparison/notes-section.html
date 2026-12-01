@@ -2,7 +2,7 @@
    Needs: build. Optional: edit_section, open_section, edit_error, form. #}
 {% set is_editing = (edit_section == "notes") %}
 
-<details class="build-section build-section-wide" {% if is_editing or open_section == "notes" %}open{% endif %}>
+<details class="build-section build-section-wide" open>
     <summary>Notes ({{ build.notes|length }})</summary>
 
     {% if is_editing %}

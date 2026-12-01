@@ -55,7 +55,8 @@
                 hx-include="#custom-build-suffix, {{ include_selector }}"
                 hx-vals='{"confirmed": "true", "print_label": "{{print_label | string | lower}}"}'
                 hx-target="#generic-popup"
-                hx-swap="outerHTML">
+                hx-swap="outerHTML"
+                hx-disabled-elt="this">
                 Confirm
             </button>
 

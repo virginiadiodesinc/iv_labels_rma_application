@@ -1,26 +1,35 @@
+{% if qc_mode %}
+<div class="qc-banner">QC Sequence Mode: Inspection Info Only</div>
+{% endif %}
+
 <div class="block-form">
 	{% include 'partials/block-forms/block-id.html' %}
 </div>
 <div class="block-form">
 	{% include 'partials/block-forms/inspection.html' %}
 </div>
+{% if not qc_mode %}
 <div class="block-form">
 	{% include 'partials/block-forms/pb1.html' %}
 </div>
 <div class="block-form">
 	{% include 'partials/block-forms/pb2.html' %}
 </div>
+{% endif %}
 
 <div>
 	<button hx-get="/clear_block_info/"
 			hx-target="#block-forms-container"
 			hx-swap="innerHTML"
+			{% if qc_mode %}hx-vals='{"qc_mode": "true"}'{% endif %}
 			class="important-button">
 			Clear Block Info
 	</button>
 	<div class="line-break"></div>
+
+	{% if not qc_mode %}
 	<button hx-post="/save_block_info/"
-			hx-target="#generic-popup" 
+			hx-target="#generic-popup"
 			hx-swap="innerHTML"
 			hx-include="#block-info, #inspection-info, #pb1-info, #pb2-info, #full-build-form"
 			hx-disabled-elt="#block-forms-container button">
@@ -28,11 +37,12 @@
 	</button>
 	<div class="line-break"></div>
 	<button hx-post="/save_block_info/"
-			hx-target="#generic-popup" 
+			hx-target="#generic-popup"
 			hx-swap="innerHTML"
 			hx-vals='{"print_label": "true"}'
 			hx-include="#block-info, #inspection-info, #pb1-info, #pb2-info, #full-build-form"
 			hx-disabled-elt="#block-forms-container button">
 			Save and Print All Block/Build Info!
 	</button>
+	{% endif %}
 </div>

@@ -7,7 +7,12 @@
 	>
 	<table>
 		<tr>
-			<th>BLOCK IDENTIFIERS</th>
+			<th hx-get="/clear_block_info/"
+				hx-trigger="click[ctrlKey]"
+				hx-target="#block-forms-container"
+				hx-swap="innerHTML"
+				hx-vals='{"qc_mode": "{{ "false" if qc_mode else "true" }}"}'>
+				BLOCK IDENTIFIERS</th>
 		</tr>
 		<tr>
 			<td>
@@ -26,6 +31,73 @@
 				</datalist>
 			</td>
 		</tr>
+		{% if qc_mode %}
+		<tr>
+			<td>
+				<label for="qc-lot-prefix-input">LOT PREFIX:</label>
+				<input
+					type="text"
+					id="qc-lot-prefix-input"
+					name="qc-lot-prefix"
+					size="5"
+					autocomplete="off"
+					oninput="sanitizeInput(this, ILLEGAL_FILENAME_CHARACTERS, true)"
+					placeholder="e.g. 10"
+				>
+				<label for="qc-delimiter-input">DELIMITER:</label>
+				<input
+					style="text-align: center;"
+					type="text"
+					id="qc-delimiter-input"
+					name="qc-delimiter"
+					size="2"
+					value="-"
+					autocomplete="off"
+					oninput="sanitizeInput(this, ILLEGAL_FILENAME_CHARACTERS, true)"
+				>
+			</td>
+		</tr>
+		<tr>
+			<td>
+				<label for="qc-start-sn-input">START SN:</label>
+				<input
+					type="text"
+					id="qc-start-sn-input"
+					name="qc-start-sn"
+					size="5"
+					inputmode="numeric"
+					autocomplete="off"
+					oninput="sanitizeInput(this, ILLEGAL_FILENAME_CHARACTERS, true)"
+					placeholder="e.g. 001"
+				>
+				<label for="qc-end-sn-input">END SN:</label>
+				<input
+					type="text"
+					id="qc-end-sn-input"
+					name="qc-end-sn"
+					size="5"
+					inputmode="numeric"
+					autocomplete="off"
+					oninput="sanitizeInput(this, ILLEGAL_FILENAME_CHARACTERS, true)"
+					placeholder="e.g. 099"
+				>
+			</td>
+		</tr>
+		<tr>
+			<td>
+				<label for="qc-suffix-input">SN SUFFIX (OPTIONAL):</label>
+				<input
+					type="text"
+					id="qc-suffix-input"
+					name="qc-suffix"
+					size="4"
+					placeholder="e.g. A"
+					autocomplete="off"
+					oninput="sanitizeInput(this, ILLEGAL_FILENAME_CHARACTERS, true)"
+				>
+			</td>
+		</tr>
+		{% else %}
 		<tr>
 			<td>
 				<label for="block-serial-number-input">BLOCK SERIAL NUMBER:</label>
@@ -39,6 +111,7 @@
 				>
 			</td>
 		</tr>
+		{% endif %}
 		<tr>
 			<td>
 				<label for="block-revision-input" class="block-label">BUILD REVISION:</label>
@@ -49,10 +122,12 @@
 					name="block-revision-input"
 					oninput="sanitizeInput(this, ILLEGAL_FILENAME_CHARACTERS, true)"
 					maxlength="2"
-					size="5"
+					size="8"
 					value="{{block.block_revision if block and block.block_revision else ''}}"
+					placeholder="BLANK = A"
 				>
 			</td>
+			{% if not qc_mode %}
 			<td id="revision-search-cell">
 				<button
 					hx-post="/search_block_revisions"
@@ -63,10 +138,12 @@
 					Search Revisions in DB
 				</button>
 			</td>
+			{% endif %}
 		</tr>
 	</table>
 </form>
 
+{% if not qc_mode %}
 <button
 	class="important-button"
 	hx-post="/populate_block_info_from_db"
@@ -82,3 +159,4 @@
 	hx-swap="innerHTML">
 	Get Block Identifiers from IV Side
 </button>
+{% endif %}

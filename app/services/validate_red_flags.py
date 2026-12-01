@@ -1,3 +1,5 @@
+from app.services import block_sequence_service as bss
+
 def validate_block_identification(canonical: dict) -> list[str]:
     errors = []
     if not canonical.get("block_engraving"):
@@ -102,3 +104,42 @@ def validate_info(canonical: dict, validate_callable_list: list[callable]):
         new_errors = validate_callable(canonical)
         all_errors.extend(new_errors)
     return all_errors
+
+
+def validate_sn_sequence(lot_prefix: str, delimiter: str, start_sn: str, end_sn: str, suffix: str = "") -> list[str]:
+    """Red flags for the sequence inputs themselves. Reuses the builder so the
+    rules live in one place; the route builds the list again after this passes."""
+    errors = []
+    if not lot_prefix:
+        errors.append("Enter a lot prefix.")
+    if not start_sn:
+        errors.append("Enter a starting serial number.")
+    if not end_sn:
+        errors.append("Enter an ending serial number.")
+    if errors:
+        return errors
+
+    try:
+        bss.create_serial_number_sequence(lot_prefix, delimiter, start_sn, end_sn, suffix=suffix)
+    except bss.SequenceError as e:
+        errors.append(str(e))
+    return errors
+
+
+def collapse_sequence_errors(errors_by_sn: dict[str, list[str]]) -> list[str]:
+    """Per-SN red flags, deduplicated. An error every SN hits (e.g. a blank
+    inspection field) is shown once; an error only some SNs hit is shown with
+    those SNs. errors_by_sn must contain EVERY SN (empty list if clean)."""
+    sns_by_error: dict[str, list[str]] = {}
+    for sn, errs in errors_by_sn.items():
+        for err in errs:
+            sns_by_error.setdefault(err, []).append(sn)
+
+    total = len(errors_by_sn)
+    collapsed = []
+    for err, sns in sns_by_error.items():
+        if total > 1 and len(sns) == total:
+            collapsed.append(err)
+        else:
+            collapsed.append(f"{', '.join(sns)}: {err}")
+    return collapsed

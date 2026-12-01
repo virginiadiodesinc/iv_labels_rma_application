@@ -3,7 +3,7 @@
    Whole-list edit: add / remove / reorder rows, then one Save. #}
 {% set is_editing = (edit_section == "parts") %}
 
-<details class="build-section build-section-wide" {% if is_editing or open_section == "parts" %}open{% endif %}>
+<details class="build-section build-section-wide" open>
     <summary>Parts ({{ build.parts|length }})</summary>
 
     {% if is_editing %}

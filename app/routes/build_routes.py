@@ -28,7 +28,8 @@ def clear_block_info():
 
 	@return block-forms-container.html Return value of type (template partial)
 	"""
-	return render_template("partials/block-forms/block-forms-container.html")
+	qc_mode = request.args.get("qc_mode") == "true"
+	return render_template("partials/block-forms/block-forms-container.html", qc_mode=qc_mode)
 
 
 @build_bp.get("/clear_build_parts")

@@ -1,0 +1,45 @@
+{% set print_failures = saved | selectattr("print_error") | list %}
+<div 
+    id="generic-popup" 
+    class="modal-overlay">
+    <div class="modal">
+        <p>
+            <strong>Saved {{ saved | length }} of {{ total }} blocks.</strong>
+        </p>
+
+        {% if failed %}
+        <p>
+            Sorry, the following blocks were <strong>not saved</strong>:
+        </p>
+        <ul>
+            {% for f in failed %}
+            <li>{{ f.sn }}: {{ f.cause }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if print_label %}
+            {% if print_failures %}
+            <p>
+                These were saved, but their labels didn't print:
+            </p>
+            <ul>
+                {% for p in print_failures %}
+                <li>{{ p.sn }}: {{ p.print_error }}</li>
+                {% endfor %}
+            </ul>
+            {% elif saved %}
+            <p>
+                All {{ saved | length }} labels were sent to the printer.
+            </p>
+            {% endif %}
+        {% endif %}
+
+        <button
+            hx-post="/cancel_generic_dialog/"
+            hx-target="#generic-popup"
+            hx-swap="outerHTML">
+            Continue
+        </button>
+    </div>
+</div>

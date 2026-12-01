@@ -29,7 +29,17 @@
 		</tr>
 	</table>
 </form>
-
+{% if qc_mode %}
+	<button class="important-button"
+			hx-post="/save_inspection_sequence/"
+			hx-target="#generic-popup"
+			hx-swap="innerHTML"
+			hx-vals='{"print_label": "true"}'
+			hx-include="#block-info, #inspection-info"
+			hx-disabled-elt="#block-forms-container button">
+			Save/Print Inspection Sequence
+	</button>
+{% else %}
 <button 
 	class="important-button"
 	hx-post="/save_inspection_info/"
@@ -39,3 +49,4 @@
 	hx-swap="outerHTML">
 	Save/Print Inspection Info
 </button>
+{% endif %}
