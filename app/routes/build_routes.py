@@ -141,10 +141,8 @@ def import_diode_info_from_iv():
 
 
 	for iv_field, part_field in iv_form_fields.items():
-		diode_info[part_field] = request.form.get(iv_field)
-		# CONVERTING NUMBERS AND FLOATS TO
-		if diode_info[part_field] and diode_info[part_field].is_number() and diode_info[part_field] != "0.0":
-			diode_info[part_field] = round(float(diode_info[part_field]), 2)
+		value = request.form.get(iv_field)
+		diode_info[part_field] = round(float(value), 2) if is_number(value) and float(value) != 0 else "NA"
 
 	return render_template("partials/build-page/diode-row.html", part=diode_info)
 
@@ -170,9 +168,8 @@ def add_iv_assembly_to_build_parts():
 	circuit_info["subassembly_tag"] = diode_info["subassembly_tag"]
 
 	for iv_field, part_field in iv_form_fields.items():
-		diode_info[part_field] = request.form.get(iv_field)
-		if diode_info[part_field] and diode_info[part_field].isnumeric():
-			diode_info[part_field] = round(diode_info[part_field], 2)
+		value = request.form.get(iv_field)
+		diode_info[part_field] = round(float(value), 2) if is_number(value) and float(value) != 0 else "NA"
 
 	rows = []
 	rows.append(
