@@ -1,9 +1,8 @@
 <div class="pcb-modifications-container">
-	<Label>
-		Mods
-		<input class="pcb-modifications-input"
+	<Label class="label-around-text-area">
+		Mods:
+		<textarea class="pcb-modifications-input"
 						type="text" 
-						name="pcb-modifications-input" 
-						value="{{part.modifications if part and part.modifications else 'NA'}}">
+						name="pcb-modifications-input">{{part.modifications if part and part.modifications else 'NA'}}</textarea>
 	</Label>
 </div>

@@ -2,6 +2,7 @@ import enum
 from numbers import Number
 from datetime import datetime
 from sqlalchemy import Column, Integer, Float, String, Boolean, Date, Enum, DateTime, CheckConstraint, ForeignKey
+from sqlalchemy.orm import relationship
 from app.db.database import Base
 
 class Build_Info(Base):
@@ -34,6 +35,15 @@ class Build_Info(Base):
 	build_file_path = Column(String)
 	# VERIFICATION FLAG
 	flagged = Column(Boolean, nullable=False, default=False)
+	# META INFO
+	from_file = Column(Boolean)
+	last_save_date = Column(DateTime)
+	audit_info = Column(String)
+	# RELATIONSHIPS
+	parts = relationship("Build_Parts", back_populates="build")
+	notes = relationship("Notes", back_populates="build")
+	yellow_flags = relationship("Yellow_Flags", back_populates="build", uselist=False)
+
 
 class Build_Parts(Base):
 	__tablename__ = "build_parts"
@@ -48,14 +58,19 @@ class Build_Parts(Base):
 	temperature = Column(String)
 	indium = Column(String)
 	modifications = Column(String)
+	# RELATIONSHIP
+	build = relationship("Build_Info", back_populates="parts")
+
 
 class Polarity(enum.Enum):
 	POSITIVE = "positive"
 	NEGATIVE = "negative"
 
+
 class IV_Info(Base):
 	__tablename__ = "iv_info"
 	build_id = Column(String, ForeignKey("build_info.block_id"), nullable=False)
+	build_name = Column(String)
 	iv_id = Column(Integer, primary_key=True, autoincrement=True)
 	diode = Column(String, nullable=False)
 	diode_lot = Column(String, nullable=False)
@@ -84,11 +99,17 @@ class IV_Info(Base):
 	voltage_up_mv = Column(String)
 	voltage_down_mv = Column(String)
 	current_ua = Column(String)
+	from_file = Column(Boolean)
+
 
 class Note_Type(enum.Enum):
 	GENERIC = "generic"
 	CURRENT_TEST = "current_test"
 	REWORK_SUMMARY = "rework_summary"
+	FAST_CART_NUMBER = "fast_cart_number"
+	JOB_NUMBER = "job_number"
+	CAPA_NUMBER = "capa_number"
+
 
 class Notes(Base):
 	__tablename__ = "notes"
@@ -96,14 +117,22 @@ class Notes(Base):
 	note_id = Column(Integer, primary_key=True, autoincrement=True)
 	type = Column(Enum(Note_Type), nullable=False)
 	note = Column(String, nullable=False)
+	# RELATIONSHIP
+	build = relationship("Build_Info", back_populates="notes")
+
 
 class Yellow_Flags(Base):
 	__tablename__ = 'yellow_flags'
-	block_id = Column(String, ForeignKey("build_info.block_id"), nullable=False)
-	flag_list_id = Column(Integer, primary_key=True, autoincrement=True)
+	block_id = Column(String, ForeignKey("build_info.block_id"), primary_key=True, nullable=False)
 	mismatched_bom = Column(Boolean)
 	unlisted_block_name = Column(Boolean)
 	unlisted_build_name = Column(Boolean)
+	current_test_note_missing = Column(Boolean)
+	rework_info_note_missing = Column(Boolean)
+	no_parts_listed = Column(Boolean)
+	# RELATIONSHIP
+	build = relationship("Build_Info", back_populates="yellow_flags")
+
 
 class Feedback(Base):
 	__tablename__ = 'feedback'

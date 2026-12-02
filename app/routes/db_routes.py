@@ -284,27 +284,19 @@ def confirm_save_pb2_info():
         add_table_entry(db_session, Build_Info, **new_entry)
         return "", 200
     
-@db_bp.post("/select_iv_from_db/")
-def select_iv_from_db():
-    build_info = request.form
-    canonical = fr.canonical_from_form(request.form)
-    build_id = fr.build_block_id_from_iv(canonical)
+# @db_bp.post("/select_iv_from_db/")
+# def select_iv_from_db():
+#     build_info = request.form
+#     canonical = fr.canonical_from_form(request.form)
+#     build_id = fr.build_block_id_from_iv(canonical)
 
-    missing_forms = not (build_info.get("iv-block-engraving", "") and build_info.get("iv-block-sn", ""))
+#     missing_forms = not (build_info.get("iv-block-engraving", "") and build_info.get("iv-block-sn", ""))
 
-    iv_list = get_table_entries(db_session, IV_Info, build_id=build_id)
-    for iv in iv_list:
-        iv.iv_path_stem = Path(iv.iv_file_path).stem
-        iv_info_dict = {
-                    column.name: getattr(iv, column.name)
-                    for column in iv.__table__.columns
-                }
+#     iv_list = get_table_entries(db_session, IV_Info, build_id=build_id)
+#     for iv in iv_list:
+#         iv.iv_path_stem = Path(iv.iv_file_path).stem
 
-    # Passing the actual rows now, not just the path stems -- the template
-    # needs both: iv.iv_id for the option's VALUE, the stem for what's
-    # DISPLAYED. This is the one change that makes populate_iv_from_db (and
-    # delete) simple.
-    return render_template("partials/iv-page/select-iv-from-db.html", iv_list=iv_list, missing_forms=missing_forms)
+#     return render_template("partials/iv-page/select-iv-from-db.html", iv_list=iv_list, missing_forms=missing_forms)
 
 
 @db_bp.post("/populate_iv_from_db/")
@@ -320,8 +312,6 @@ def populate_iv_from_db():
         column.name: getattr(iv, column.name)
         for column in iv.__table__.columns
     }
-
-    build_name = Path(iv_info_dict['iv_file_path']).stem.split("_")[0]
 
     source_values = pp.clean_string_or_list_values(iv_info_dict['current_ua'], conversion_factor=-6)
     measure_values_up = pp.clean_string_or_list_values(iv_info_dict['voltage_up_mv'], conversion_factor=-3)
@@ -382,7 +372,7 @@ def populate_iv_from_db():
         "temperature": iv_info_dict["temperature"],
         "additional_info": iv_info_dict["additional_information"],
         "points_per_decade": iv_info_dict["points_per_decade"],
-        "build_name": build_name,
+        "build_name": iv_info_dict["build_name"],
         "polarity": polarity_symbol
     }
 

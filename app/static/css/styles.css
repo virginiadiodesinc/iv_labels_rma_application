@@ -85,7 +85,7 @@
 .build-page-container {
 	display: grid;
 	grid-template-columns: repeat(3, 1fr) .25fr repeat(3, 1fr) .25fr repeat(7, 1fr) .25fr;
-	grid-template-rows: 5vh 1fr;
+	grid-template-rows: 1fr;
 	justify-content: start;
 	align-content: start;
 }
@@ -93,41 +93,24 @@
 .block-info-container {
 	grid-column-start: 1;
 	grid-column-end: 4;
-	grid-row-start: 2;
-	grid-row-end: 3;
 }
 
-.bom-container {
+.search-container {
 	grid-column-start: 5;
 	grid-column-end: 8;
-	grid-row-start: 2;
-	grid-row-end: 3;
 }
 
 .full-build-container {
 	grid-column-start: 9;
 	grid-column-end: 16;
-	grid-row-start: 2;
-	grid-row-end: 3;
 }
-
-.block-file-upload-form {
-	grid-row-start: 1;
-	grid-row-end: 2;
-	grid-column-start: 1;
-	grid-column-end: 8;
-}
-
-.build-file-upload-form {
-	grid-row-start: 1;
-	grid-row-end: 2;
-	grid-column-start: 9;
-	grid-column-end: 16;
-}
-
 
 .actual-bom-list > div > div:nth-child(even) {
 	background-color: lightblue;
+}
+
+.actual-bom-list > div > div:nth-child(odd) {
+	background-color: whitesmoke;
 }
 
 .bom-list tr:nth-child(even)
@@ -138,6 +121,61 @@
 .bom-sub-list tr:nth-child(even)
 {
 	background-color: lightblue;
+}
+
+.bom-list tr:nth-child(odd)
+{
+	background-color: whitesmoke;
+}
+
+.bom-sub-list tr:nth-child(odd)
+{
+	background-color: whitesmoke;
+}
+
+.bom-list-form th {
+	background-color: white;
+}
+
+.bom-list {
+	width: 100%;
+}
+
+.bom-sub-list {
+	width: 100%;
+}
+
+.bom-part-row {
+	width: 100%;
+}
+
+.bom-part-name {
+	width: 80%;
+}
+
+.bom-part-quantity {
+	width: 10%;
+}
+
+.bom-part-check-container {
+	width: 5%;
+	justify-content: center;
+}
+
+.border-container {
+	grid-column-start: 16;
+	grid-column-end: 17;
+	display: flex;
+}
+
+.border-left-side {
+	flex: 1;
+	border-right: solid gray;
+}
+
+.border-right-side {
+	flex: 1;
+	background-color: white;
 }
 
 /* .bom-list td:nth-child(even), th:nth-child(even) {
@@ -157,6 +195,7 @@
 	grid-template-rows: auto auto auto auto;
 	justify-content: start;
 	align-content: start;
+	background-color: white;
 }
 
 .iv-gui-controls {
@@ -245,7 +284,7 @@
 }
 
 .block-form {
-	margin-bottom: 50px;
+	margin-bottom: 40px;
 }
 
 .actual-bom-list {
@@ -253,11 +292,24 @@
 	display: flex;
 	flex-direction: column;
 	overflow-x: auto;
+	row-gap: 10px;
 }
 
 .actual-bom-list input {
 	max-width: 100%;
 	box-sizing: border-box;
+}
+
+.actual-parts-container {
+	display: flex;
+	flex-direction: column;
+	row-gap: 10px;
+}
+
+.actual-notes-container {
+	display: flex;
+	flex-direction: column;
+	row-gap: 10px;
 }
 
 input {
@@ -269,6 +321,7 @@ input {
 	display: flex;
 	flex-direction: column;
 	justify-content: flex-start;
+	row-gap: 2px;
 }
 
 .part-row-line-1 {
@@ -280,7 +333,6 @@ input {
 	display: flex;
 	flex-direction: row;
 	justify-content: space-between;
-	gap: 20px;
 }
 
 .diode-row {
@@ -312,11 +364,12 @@ input {
 	order: 5;
 	display: flex;
 	flex-direction: column;
-	justify-content: flex-end;
+	justify-content: flex-start;
 }
 
 .delete-row-button {
 	background-color: transparent;
+
 }
 
 .part-row-part-quantity {
@@ -478,8 +531,7 @@ input[type="date"] {
 	background: white;
 	padding: 20px;
 	border-radius: 8px;
-	max-width: 250px;
-	width: 80%
+	width: 20%;
 }
 
 .scroll-box {
@@ -537,17 +589,11 @@ th {
 }
 
 .pcb-modifications-input {
-	width: 85%;
+	field-sizing: content;
+	min-height: 1em; /* Gives it an initial height */
+	width: 40.5em;
+	resize: none; /* Prevents the user from manually resizing and breaking the flow */
 }
-
-.diode-indium-container {
-	flex-grow: 1;
-}
-
-.diode-indium-input {
-	width: 80%;
-}
-
 
 summary :is(h1, h2, h3, h4, h5, h6) {
 	display: inline;
@@ -564,4 +610,254 @@ summary:has(:is(h1, h2, h3, h4, h5, h6)) {
 
 .block-input {
 	display: block;
+}
+
+.secret-file-upload-container {
+	display: none;
+	grid-template-columns: 5fr 6fr 6fr;
+}
+
+.block-file-upload-form {
+	grid-column-start: 1;
+	grid-column-end: 2;
+
+}
+
+.build-file-upload-form {
+	grid-column-start: 2;
+	grid-column-end: 3;
+}
+
+.iv-file-upload-form {
+	grid-column-start: 3;
+	grid-column-end: 4;
+}
+
+.bom-comparison-table {
+	border-collapse: collapse;
+	border: thin solid black;
+}
+
+.bom-comparison-table td {
+	text-align: center;
+	border-top: thin solid black;
+	border-bottom: thin solid black;
+}
+
+.note-text-area {
+	field-sizing: content;
+	min-height: 1em; /* Gives it an initial height */
+	width: 25.25em;
+	resize: none; /* Prevents the user from manually resizing and breaking the flow */
+}
+
+.label-around-text-area {
+	display: inline-flex;
+	gap: .25em;
+}
+
+
+
+.mismatched-part-row {
+	background-color: orangered !important;
+}
+
+
+/* CHECKBOX */
+
+.main-toggle {
+	position: relative;
+	display: block;
+	width: 34px;
+	height: 17px;
+	cursor: pointer;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.main-checkbox {
+	display: none;
+}
+
+.main-track {
+	position: relative;
+	top: -0.7px;
+	width: 100%;
+	height: 100%;
+	border: 1px solid black;
+	border-radius: 5px;
+}
+
+.main-knob {
+	position: absolute;
+
+	top: -0.7px; 
+	width: 17px;
+	height: 17px;
+
+	background-color: red;
+	border: 1px solid black;
+	border-radius: 5px;
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 2;
+}
+
+.main-checkbox:checked ~ .main-knob {
+	transform: translate(17px, 0);
+	background-color: green;
+}
+
+.toggle-container {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-right: 10px;
+	height: 15px;
+}
+
+.polarity-knob {
+	background-color: lightskyblue;
+}
+
+.polarity-checkbox:checked ~ .main-knob {
+	background-color: lightskyblue;
+}
+
+.polarity-knob::after {
+	content: "-";
+	color: black;
+	font-weight: bold;
+	font-size: large;
+}
+
+.polarity-checkbox:checked ~ .main-knob::after {
+	content: "+";
+	color: black;
+	font-weight: bold;
+	font-size: large;
+}
+
+.iv-basic-controls-form > label, .iv-advanced-controls-form > label {
+	margin-right: 10px;
+}
+
+.slider-container {
+	--thumb: 19px;          /* knob size */
+	--track-w: 125px;        /* slider width */
+	--border: 0px;          /* slider border */
+
+	margin-right: 10px;
+	display: inline-flex;
+	align-items: center;
+	height: 19px;
+}
+
+.slider-container > label {
+	height: 100%;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+/* Positioning context for the number */
+.slider-wrap {
+	position: relative;
+	display: inline-block;
+	height: 100%;
+}
+
+.slider {
+	display: block;
+	margin: 0;
+	-webkit-appearance: none;
+	appearance: none;
+	width: var(--track-w);
+	height: 100%;
+	background: white;
+	border-radius: 2.5px;
+	border: 0px solid black !important;
+	box-shadow: inset 0 0 0 1px black;  /* replaces: border: var(--border) black solid; */
+	box-sizing: border-box;
+}
+
+.slider::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	box-sizing: border-box;
+	width: var(--thumb);
+	height: var(--thumb);
+	background: lightskyblue;
+	cursor: pointer;
+	border-radius: 2.5px;
+	border: 1px black solid;
+}
+
+.slider::-moz-range-thumb {
+	box-sizing: border-box;
+	width: var(--thumb);
+	height: var(--thumb);
+	background: lightskyblue;
+	cursor: pointer;
+	border-radius: 2.5px;
+	border: 1px black solid;
+}
+
+.thumb-text {
+	position: absolute;
+	top: 50%;
+	/* thumb center travels from (border + thumb/2) to (width - border - thumb/2) */
+	left: calc(
+		var(--border) + var(--thumb) / 2 +
+		(var(--track-w) - 2 * var(--border) - var(--thumb)) * var(--pct)
+	);
+	transform: translate(-50%, -50%);
+	color: black;
+	font-family: sans-serif;
+	font-size: 12px;
+	line-height: 1;
+	pointer-events: none; /* clicks fall through to the real thumb */
+	font-weight: bold;
+	font-size: large;
+}
+
+
+.tooltip-wrapper {
+	display: inline-block; /* no position: relative needed anymore */
+}
+
+.tooltip-trigger {
+	cursor: pointer;
+}
+
+.tooltip-box {
+	position: fixed;      /* out of flow, relative to the viewport */
+	/* No top/left/bottom/right on purpose: see note below */
+	margin-top: 6px;      /* small gap below the "?" */
+
+	background-color: #333;
+	color: #fff;
+	padding: 10px 15px;
+	border-radius: 6px;
+	font-size: 14px;
+	width: 200px;
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+
+	visibility: hidden;
+	opacity: 0;
+	transition: opacity 0.2s ease-in-out, visibility 0.2s;
+	z-index: 1000;
+}
+
+.tooltip-box ul {
+	margin: 0;
+	padding-left: 20px;
+}
+
+.tooltip-wrapper:hover .tooltip-box,
+.tooltip-wrapper:focus-within .tooltip-box {
+	visibility: visible;
+	opacity: 1;
 }

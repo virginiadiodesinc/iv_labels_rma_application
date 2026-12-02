@@ -1,10 +1,17 @@
+{% from "macros/search-suggestions.html" import part_search_attributes %}
+{% from "macros/search-suggestions.html" import part_search_datalist_attributes %}
+
 <div id="iv-build-info-container" class="iv-build-info-container">
     <label> Block Engraving
         <input type="text"
                 oninput="sanitizeInput(this, ILLEGAL_FILENAME_CHARACTERS, true)"
                 name="iv-block-engraving"
                 value="{{iv_data.block_name | upper if iv_data and iv_data.block_name else ''}}"
-                >
+                {{ part_search_attributes('BLOCK', 'iv-block-search-results') }}
+            >
+        <datalist id="iv-block-search-results">
+            {% include "partials/search/search-suggestion-results.html" %}
+        </datalist>
     </label>
     <label> Block Serial Number
         <input type="text"
@@ -26,7 +33,11 @@
                 oninput="sanitizeInput(this, ILLEGAL_FILENAME_CHARACTERS, true)"
                 name="iv-build-name"
                 value="{{iv_data.build_name | upper if iv_data and iv_data.build_name else ''}}"
-                >
+                {{ part_search_attributes('COMPONENT', 'iv-build-name-search-results') }}
+        >
+        <datalist id="iv-build-name-search-results">
+            {% include "partials/search/search-suggestion-results.html" %}
+        </datalist>
     </label>
     <button
         hx-post="/import_block_identifiers_to_iv/"
@@ -35,4 +46,35 @@
         hx-swap="innerHTML">
         Get Block Identifiers from Build Side
     </button>
+    <br>
+    <button 
+        class="important-button"
+        id="open-iv-button"
+        hx-post="/select_iv_from_db/"
+        hx-target="#generic-popup"
+        hx-swap="outerHTML"
+        hx-include="#iv-assembly-information-form"
+        hx-disabled-elt="#iv-control-buttons button">
+        Search IVs in DB
+    </button>
+    <span>
+        <label> Search By:
+            <select hx-preserve id="iv-search-by" name="iv-search-by" class="not-implemented-yet">
+                {% for search_option in ["Block ID", "Build Name", "Diode"] %}
+                <option value="{{ search_option }}">
+                    {{ search_option }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label> Max Responses:
+            <select hx-preserve id="iv-search-max-responses" name="iv-search-max-responses" class="not-implemented-yet">
+                {% for max_response_count in [10, 25, 50] %}
+                    <option value="{{ max_response_count }}">
+                        {{ max_response_count }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+    </span>
 </div>

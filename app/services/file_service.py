@@ -16,6 +16,10 @@ from pathlib import Path
 
 current_iv_file_directory = config.iv_file_directory
 
+BUILD_FILE_MAX_CHARACTER_COUNTS = [
+    54, 15, 10, 7, 10, 130, 44, 3, 8, 16, 48, 24, 24, 26, 26, 50, 48, 48, 44, 3, 8, 16, 48, 24, 24, 26, 26, 50, 48, 48
+]
+
 def get_block_file_path(canonical: dict, block_file_directory: str) -> str:
     return os.path.join(block_file_directory, fr.block_file_name(canonical))
 
@@ -35,7 +39,6 @@ def save_block_file_section(canonical: dict, section: fr.Section, block_file_dir
     unfilled.
     """
     path = get_block_file_path(canonical, block_file_directory)
-    print(canonical)
 
     if os.path.isfile(path):
         with open(path, "r", encoding="utf-8") as f:
@@ -54,31 +57,51 @@ def save_block_file_section(canonical: dict, section: fr.Section, block_file_dir
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(new_lines))
 
-    print(path)
     return path
 
 
 def save_block_file(canonical: dict, block_file_directory: str) -> str:
+    """Full overwrite -- every line rendered fresh from canonical, so
+    canonical must be complete. That's true for every save from PB1 onward,
+    since those forms carry the whole block panel (and red-flag validation
+    won't let inspection through blank). Only the inspection-only save uses
+    save_block_file_section instead."""
     path = get_block_file_path(canonical, block_file_directory)
 
     new_lines = [fr.render_new_line(template, canonical) for template in fr.BLOCK_FILE_TEMPLATE]
 
     with open(path, "w", encoding="utf-8") as f:
-            f.write("\n".join(new_lines))
-    
+        f.write("\n".join(new_lines))
+
     return path
 
+def truncate_file_lines(lines: list, max_character_counts: list):
+    for index, line in enumerate(lines):
+        max_character_count = max_character_counts[index]
+        if len(line) > max_character_count:
+            truncated_line = line[0:max_character_count - 2] + "..."
+            lines[index] = truncated_line
+    return lines
 
 
-def save_build_file(canonical: dict, build_file_directory: str) -> str:
-    canonical = fr.enrich_with_build_suffix(canonical, string_utilities.get_build_name_with_suffix)
-    path = get_build_file_path(canonical, build_file_directory)
+
+def save_build_file(canonical: dict, build_file_directory: str, path: str = None) -> str:
+    """path=None  -> compute the file name from the build name (normal saves,
+                     and edits that RENAME the build).
+       path=<str> -> write to exactly this path, no name lookup (edits that
+                     leave the build name alone, so the file can't be
+                     renamed by accident, e.g. by a suffix that can't be
+                     reproduced)."""
+    if path is None:
+        canonical = fr.enrich_with_build_suffix(canonical, string_utilities.get_build_name_with_suffix)
+        path = get_build_file_path(canonical, build_file_directory)
 
     new_lines = [fr.render_new_line(template, canonical) for template in fr.BUILD_FILE_TEMPLATE]
+    truncated_file_lines = truncate_file_lines(new_lines, BUILD_FILE_MAX_CHARACTER_COUNTS)
 
     with open(path, "w", encoding="utf-8") as f:
-        f.write("\n".join(new_lines))
-        
+        f.write("\n".join(truncated_file_lines))
+
     return path
 
 
@@ -108,7 +131,8 @@ def choose_iv_file_path(canonical: dict, iv_file_directory: str) -> str:
         directory=iv_file_directory
         )
     selected_path = str(Path(selected_path[0]))
-    return selected_path
+    current_iv_file_directory = str(Path(selected_path).parent)
+    return selected_path, current_iv_file_directory
 
 
 def save_iv_file(canonical: dict, vup_list: list, vdown_list: list, isource_list: list, iv_file_path: str) -> str:
@@ -203,3 +227,73 @@ def delete_file(path: str) -> None:
     including it in case IV is first."""
     if path and os.path.isfile(path):
         os.remove(path)
+
+
+def _normalized(path: str) -> str:
+    """normcase + abspath, so a same-file comparison can't be fooled by
+    Windows' case-insensitivity or by one side being relative. The build file
+    name is .lower()'d at render time while a path already in the DB may not
+    be, which is exactly the case a bare != would get wrong."""
+    return os.path.normcase(os.path.abspath(path)) if path else ""
+
+
+def delete_stale_file(old_path: str, new_path: str) -> str:
+    """Deletes old_path IF it exists and is genuinely a different file from
+    new_path. Returns the path deleted, or None if there was nothing to do.
+
+    This is the cleanup half of a build-file rename: the build file's name
+    comes from the build name, which changes at every stage (PB1 name -> PB2
+    name -> full build name), so each save writes a NEW file and the previous
+    stage's file has to go. Deliberately never touches new_path, however the
+    two strings happen to be spelled."""
+    if not old_path:
+        return None
+    if _normalized(old_path) == _normalized(new_path):
+        return None
+    if not os.path.isfile(old_path):
+        return None
+    os.remove(old_path)
+    return old_path
+
+
+BLOCK_SECTION_LINE_COUNT = len(fr.BLOCK_FILE_TEMPLATE)  # the first 6 lines
+
+
+def update_build_file_block_section(canonical: dict, build_file_path: str, section: fr.Section = None):
+    """Rewrites ONLY the block-info lines (the first 6) of an existing build
+    file, leaving the parts/notes lines exactly as they are on disk.
+
+    section=None    -> those lines are rendered fresh from canonical (PB1/PB2
+                       saves, where canonical carries the whole block panel).
+    section=Section -> piecemeal, same rules as save_block_file_section
+                       (inspection-only saves).
+
+    Returns the path written, or None if there's no build file on disk to
+    update (nothing is created -- a block save must never invent a build file).
+    """
+    if not build_file_path or not os.path.isfile(build_file_path):
+        return None
+
+    with open(build_file_path, "r", encoding="utf-8") as f:
+        # split("\n"), NOT splitlines(): the build file can legitimately end
+        # in blank lines (empty notes/filter2), and splitlines() would eat them.
+        lines = f.read().split("\n")
+
+    while len(lines) < BLOCK_SECTION_LINE_COUNT:
+        lines.append("")
+
+    block_lines = []
+    for template in fr.BLOCK_FILE_TEMPLATE:
+        if section is None:
+            block_lines.append(fr.render_new_line(template, canonical))
+        else:
+            block_lines.append(fr.update_existing_line(template, lines[template.line_index], canonical, section))
+
+    # Build files truncate by per-line limits; the block file doesn't.
+    block_lines = truncate_file_lines(block_lines, BUILD_FILE_MAX_CHARACTER_COUNTS[:BLOCK_SECTION_LINE_COUNT])
+    lines[:BLOCK_SECTION_LINE_COUNT] = block_lines
+
+    with open(build_file_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+
+    return build_file_path

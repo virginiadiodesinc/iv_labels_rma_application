@@ -1,6 +1,11 @@
+import logging
 import os
+import time
+import uuid
 from flask import Flask
 from app.db.models import *
+from app.services import doc_index
+from app import config
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
@@ -12,6 +17,7 @@ def create_app():
 
 	@return app Return value of type (Flask).
 	"""
+
 	UPLOAD_FOLDER = 'uploads'
 
 	app = Flask(
@@ -21,8 +27,23 @@ def create_app():
 	)
 
 	app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+	app.jinja_env.globals["new_uid"] = lambda: uuid.uuid4().hex[:8]
 
-	from app.routes import build_routes, db_routes, file_handling_routes, iv_routes, jb2_routes, page_loading_routes, printing_routes, save_routes, delete_routes
+	try:
+		start = time.time()
+		app.config["doc_001_table"] = doc_index.build_doc_table(config.doc_001_url)
+		print(f"Doc table built in {time.time() - start:.2f}s")
+	except Exception:
+		logging.exception("Failed to build doc table")
+		print("Failed to build doc table")
+		app.config["doc_001_url"] = None
+
+	from app.routes import (
+		build_routes, db_routes, file_handling_routes, 
+		iv_routes, jb2_routes, page_loading_routes, 
+		printing_routes, save_routes, delete_routes, 
+		load_routes, data_comparison_routes,
+	)
 	
 	app.register_blueprint(build_routes.build_bp)
 	app.register_blueprint(db_routes.db_bp)
@@ -33,6 +54,8 @@ def create_app():
 	app.register_blueprint(printing_routes.print_bp)
 	app.register_blueprint(save_routes.save_bp)
 	app.register_blueprint(delete_routes.delete_bp)
+	app.register_blueprint(load_routes.load_bp)
+	app.register_blueprint(data_comparison_routes.data_bp)
 
 	from app.db.database import db_session, engine, Base
 	from sqlalchemy import inspect

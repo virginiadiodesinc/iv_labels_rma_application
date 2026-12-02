@@ -37,7 +37,7 @@ class Section(Enum):
     PB1 = "pb1"
     PB2 = "pb2"
     FULL_BUILD = "full_build"
-    YELLOW_FLAG = "yellow_flag"
+    YELLOW_FLAG = "yellow_flags"
     IV_PARAMETERS = "iv_parameters"
     BUILD_PARTS = "build_parts"
     NOTES = "notes"
@@ -75,6 +75,7 @@ FIELDS: list[FieldSpec] = [
               form_name="block-serial-number-input", db_model="Build_Info"),
     FieldSpec("block_revision", Section.IDENTITY, str,
               form_name="block-revision-input", db_model="Build_Info"),
+    FieldSpec("custom_build_suffix", Section.IDENTITY, str, form_name="custom-build-suffix"),
 
     # --- inspection ---
     FieldSpec("inspection_date", Section.INSPECTION, date,
@@ -119,12 +120,19 @@ FIELDS: list[FieldSpec] = [
 
     # --- yellow flags ---
     # canonical name doubles as the Yellow_Flags column name unless overridden
+    FieldSpec("flagged", Section.YELLOW_FLAG, bool, db_model="Build_Info"),
     FieldSpec("unlisted_block_name", Section.YELLOW_FLAG, bool,
                 db_model="Yellow_Flags", callable_name="validate_block_name_listed"),
     FieldSpec("unlisted_build_name", Section.YELLOW_FLAG, bool,
                 db_model="Yellow_Flags",  callable_name="validate_build_name_listed"),
     FieldSpec("mismatched_bom", Section.YELLOW_FLAG, bool,
                 db_model="Yellow_Flags",  callable_name="validate_bom_matches"),
+    FieldSpec("current_test_note_missing", Section.YELLOW_FLAG, bool,
+                db_model="Yellow_Flags",  callable_name="validate_current_test_note_added"),
+    FieldSpec("rework_info_note_missing", Section.YELLOW_FLAG, bool,
+                db_model="Yellow_Flags",  callable_name="validate_rework_info_note_added"),
+    FieldSpec("no_parts_listed", Section.YELLOW_FLAG, bool,
+                db_model="Yellow_Flags",  callable_name="validate_parts_listed"),
 
     # --- IV parameters ---
     FieldSpec("points_per_decade", Section.IV_PARAMETERS, int, db_model="IV_Info", form_name="iv-points-per-decade"),
@@ -174,7 +182,7 @@ FIELDS: list[FieldSpec] = [
     FieldSpec("iv_diode_lot", Section.IV_PARAMETERS, str, db_model="IV_Info", db_column="diode_lot"),
     FieldSpec("iv_circuit_name", Section.IV_PARAMETERS, str, db_model="IV_Info", db_column="circuit"),
     FieldSpec("iv_circuit_lot", Section.IV_PARAMETERS, str, db_model="IV_Info", db_column="circuit_lot"),
-    FieldSpec("iv_assembly_number", Section.IV_PARAMETERS, int, db_model="IV_Info", db_column="assembly_number", form_name="iv-assembly-number"),
+    FieldSpec("iv_assembly_number", Section.IV_PARAMETERS, str, db_model="IV_Info", db_column="assembly_number", form_name="iv-assembly-number"),
     FieldSpec("iv_date", Section.IV_PARAMETERS, date, db_model="IV_Info"),
 
     # --- IV identity -- separate canonical names from block_engraving/etc.
@@ -185,27 +193,45 @@ FIELDS: list[FieldSpec] = [
     FieldSpec("iv_block_engraving", Section.IV_PARAMETERS, str, form_name="iv-block-engraving"),
     FieldSpec("iv_block_serial_number", Section.IV_PARAMETERS, str, form_name="iv-block-sn"),
     FieldSpec("iv_block_revision", Section.IV_PARAMETERS, str, form_name="iv-block-revision"),
-    FieldSpec("iv_build_name", Section.IV_PARAMETERS, str, form_name="iv-build-name"),
+    FieldSpec("iv_build_name", Section.IV_PARAMETERS, str, form_name="iv-build-name", db_model="IV_Info", db_column="build_name"),
     FieldSpec("additional_info", Section.IV_PARAMETERS, str, db_model="IV_Info", db_column="additional_information", form_name="iv-additional-info"),
     FieldSpec("temperature", Section.IV_PARAMETERS, float, db_model="IV_Info", form_name="temperature"),
     # --- part related fields (some overlap with IV here) ---
+    # The canonical names here stay "part_"-prefixed because several of them
+    # (temperature, reverse_breakdown_voltage) would otherwise collide with
+    # IV_PARAMETERS canonical names in BY_CANONICAL -- a part's temperature
+    # and an IV sweep's temperature are different things that happen to share
+    # a word. db_column carries the real (unprefixed) build_parts column, per
+    # models.py.
+    #
+    # NOTE: parts do NOT currently flow through canonical_to_db_kwargs --
+    # parts_service.parts_from_form builds one dict per row keyed by REAL
+    # column names already, and stage_replace_build_parts_and_notes splats
+    # those straight into add_table_entry. These specs are therefore
+    # documentation for now; if parts ever get routed through
+    # canonical_to_db_kwargs, the mapping is already correct here.
     # ALL PARTS
     FieldSpec("part_name", Section.BUILD_PARTS, str, db_model="Build_Parts"),
     FieldSpec("part_lot", Section.BUILD_PARTS, str, db_model="Build_Parts"),
-    FieldSpec("part_quantity", Section.BUILD_PARTS, str, db_model="Build_Parts"),
+    FieldSpec("part_type", Section.BUILD_PARTS, str, db_model="Build_Parts"),
+    FieldSpec("part_quantity", Section.BUILD_PARTS, int, db_model="Build_Parts", db_column="quantity"),
     # ONLY PCB
-    FieldSpec("part_modifications", Section.BUILD_PARTS, str, db_model="Build_Parts"),
-    # POTENTIALLY MULTIPLE
-    FieldSpec("part_serial_number", Section.BUILD_PARTS, str, db_model="Build_Parts"),
+    FieldSpec("part_modifications", Section.BUILD_PARTS, str, db_model="Build_Parts", db_column="modifications"),
     # ONLY DIODES
-    FieldSpec("part_temperature", Section.BUILD_PARTS, str, db_model="Build_Parts"),
-    FieldSpec("part_reverse_breakdown_voltage", Section.BUILD_PARTS, str, db_model="Build_Parts"),
-    FieldSpec("part_indium", Section.BUILD_PARTS, str, db_model="Build_Parts"),
+    FieldSpec("part_temperature", Section.BUILD_PARTS, str, db_model="Build_Parts", db_column="temperature"),
+    FieldSpec("part_reverse_breakdown_voltage", Section.BUILD_PARTS, str, db_model="Build_Parts", db_column="reverse_breakdown_voltage"),
+    FieldSpec("part_indium", Section.BUILD_PARTS, str, db_model="Build_Parts", db_column="indium"),
     FieldSpec("subassembly_tag", Section.BUILD_PARTS, str, db_model="Build_Parts"),
+    # part_serial_number had a FieldSpec but has no build_parts column in
+    # models.py -- dropped rather than left pointing at nothing. Add the
+    # column first if it's actually wanted.
 
     # --- note related fields ---
-    FieldSpec("note_text", Section.NOTES, str, db_model="Notes"),
-    FieldSpec("note_type", Section.NOTES, str, db_model="Notes"),
+    # models.py's Notes columns are literally `note` and `type`, and
+    # notes_from_form already emits those keys -- db_column makes that
+    # explicit instead of implied.
+    FieldSpec("note_text", Section.NOTES, str, db_model="Notes", db_column="note"),
+    FieldSpec("note_type", Section.NOTES, str, db_model="Notes", db_column="type"),
 
 ]
 
@@ -259,6 +285,11 @@ def canonical_from_form(form) -> dict:
 
     return result
 
+def yellow_flag(canonical: dict, yellow_flagged: bool) -> dict:
+    canonical = dict(canonical)
+    canonical["flagged"] = yellow_flagged
+    return canonical
+
 def merge_yellow_flags(canonical: dict, yellow_flag_dict: dict) -> dict:
     """yellow_flag_dict is {key: [flag_is_raised, message]}, from
     validate_yellow_flags.check_yellow_flags. Merges just the booleans into
@@ -296,11 +327,30 @@ def canonical_to_db_kwargs(canonical: dict, db_model: str) -> dict:
     return kwargs
 
 
+def canonical_from_db_row(row, db_model: str) -> dict:
+    """Builds a canonical dict from a loaded ORM row, using the same registry
+    that maps canonical -> columns the other way. Only fields whose db_model
+    matches are included, so form-only fields (custom_build_suffix) and
+    Yellow_Flags columns are NOT produced."""
+    canonical = {}
+    for spec in FIELDS:
+        if spec.db_model != db_model:
+            continue
+        canonical[spec.canonical] = getattr(row, spec.db_column or spec.canonical)
+    return canonical
+
+
 def build_block_id(canonical: dict) -> str:
     """The composite primary key Build_Info actually uses. Lives here, not in
     queries.py, because it's domain logic about what identifies a block --
     queries.py should stay agnostic about that."""
     return f"{canonical['block_engraving']} {canonical['block_serial_number']} {canonical['block_revision']}"
+
+def build_partial_block_id(canonical: dict) -> str:
+    """The composite primary key Build_Info actually uses. Lives here, not in
+    queries.py, because it's domain logic about what identifies a block --
+    queries.py should stay agnostic about that."""
+    return f"{canonical['block_engraving']} {canonical['block_serial_number']}"
 
 
 # ---------------------------------------------------------------------------
@@ -405,6 +455,37 @@ def iv_identity_as_block_identity(canonical: dict) -> dict:
         "block_serial_number": canonical.get("iv_block_serial_number"),
         "block_revision": canonical.get("iv_block_revision"),
     }
+
+
+# Which canonical field plays the role of "the build name" for each stage of
+# a block's life. All three stages produce a build file the exact same way --
+# only the field the name comes from changes -- so this is a lookup, not three
+# functions.
+BUILD_NAME_KEYS: dict[Section, str] = {
+    Section.PB1: "pb1_build_name",
+    Section.PB2: "pb2_build_name",
+    Section.FULL_BUILD: "full_build_name",
+}
+
+
+def with_build_name_from(canonical: dict, build_name_key: str) -> dict:
+    """Returns a COPY of canonical whose `full_build_name` is taken from
+    `build_name_key` -- so a PB1 save renders its build file under the PB1
+    name without anything else having to know that's what's happening.
+
+    Use this ONLY for rendering the build file. The returned dict must never
+    reach stage_upsert_build_info: full_build_name is a real Build_Info
+    column, and writing the PB1 name into it would corrupt the record that
+    the PB2 and full-build stages later load from.
+
+    full_build_name_with_suffix is dropped on the way out, because it's
+    derived from the OLD name -- leaving a stale one behind would silently
+    name the file after the wrong stage. enrich_with_build_suffix (called by
+    file_service.save_build_file) recomputes it from the new name."""
+    canonical = dict(canonical)
+    canonical["full_build_name"] = canonical.get(build_name_key)
+    canonical.pop("full_build_name_with_suffix", None)
+    return canonical
 
 
 def _format_time_12h(hour: int, minute: int) -> str:
@@ -544,7 +625,7 @@ BUILD_FILE_TEMPLATE: list[LineTemplate] = [
     LineTemplate(12, [Field("Vbr")]),
     LineTemplate(13, [Field("MMIC")]),
     LineTemplate(14, [Field("MMIC_lot")]),
-    LineTemplate(15, [Field("notes")]),        # mapping from note-row entries -- still open, see chat
+    LineTemplate(15, [Field("notes")]),        
     LineTemplate(16, [Field("PCB")]),
     LineTemplate(17, [Field("filter1")]),
     LineTemplate(18, [Field("diode2")]),
@@ -552,7 +633,7 @@ BUILD_FILE_TEMPLATE: list[LineTemplate] = [
     LineTemplate(20, [Field("full_build_initials")]),   # assembly_initials2 -- same value as row 8
     LineTemplate(21, [Field("full_build_date")]),        # assembly_date2 -- same value as row 9
     LineTemplate(22, [Field("circuit2")]),
-    LineTemplate(23, [Field("notes1")]),       # mapping from note-row entries -- still open, see chat
+    LineTemplate(23, [Field("notes1")]),       
     LineTemplate(24, [Field("notes2")]),
     LineTemplate(25, [Field("notes3")]),
     LineTemplate(26, [Field("notes4")]),
@@ -567,9 +648,11 @@ BUILD_FILE_TEMPLATE: list[LineTemplate] = [
 # a redundant copy of it, same idea as the line templates above.
 # ---------------------------------------------------------------------------
 
+
 def block_file_name(canonical: dict) -> str:
     """Matches the old write_block_file naming: '<engraving> <sn+rev>.txt', lowercased."""
     return f"{canonical.get('block_engraving') or ''} {_block_sn(canonical)}.txt".lower()
+
 
 def build_file_name(canonical: dict) -> str:
     """Matches the old write_block_file naming: '<build_name> <sn+rev>.txt', lowercased."""
@@ -582,6 +665,7 @@ def enrich_with_build_suffix(
     build_name_key: str = "full_build_name",
     block_engraving_key: str = "block_engraving",
     output_key: str = "full_build_name_with_suffix",
+    custom_suffix_key: str = "custom_build_suffix"
 ) -> dict:
     """Adds the suffixed build name by looking up the block engraving's
     suffix (old su.get_build_name_with_suffix, which reads block_engravings.csv).
@@ -597,9 +681,10 @@ def enrich_with_build_suffix(
     from block/build's per the Case B decision, so its enriched name needs
     its own key too, not a shared one."""
     canonical = dict(canonical)
+    custom_suffix = canonical.get(custom_suffix_key, "unknown")
     if canonical.get(build_name_key) and canonical.get(block_engraving_key):
         canonical[output_key] = lookup_fn(
-            canonical[build_name_key], canonical[block_engraving_key]
+            canonical[build_name_key], canonical[block_engraving_key], custom_suffix
         )
     return canonical
 

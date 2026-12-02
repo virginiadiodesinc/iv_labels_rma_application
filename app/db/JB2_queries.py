@@ -1,5 +1,6 @@
 import pyodbc
 import re
+import pandas as pd
 
 def get_Build_Name_List(user_input):
     conn = pyodbc.connect(
@@ -23,6 +24,7 @@ def get_Build_Name_List(user_input):
                             
 
     cursor.execute(sql_build_name_query)
+    
 
     parts_found = []
 
@@ -32,6 +34,163 @@ def get_Build_Name_List(user_input):
     # print(parts_found)
 
     return parts_found
+
+
+def get_part_list(part_name, part_type):
+    conn = pyodbc.connect(
+        'DRIVER={ODBC Driver 18 for SQL Server};'
+        'SERVER=10.1.10.31,1433;'
+        'DATABASE=VDI-JB2;'
+        'UID=python;'
+        r'PWD=3s0brK09%iPS$6o9^h%W;'
+        'Encrypt=yes;TrustServerCertificate=yes;'
+    )
+
+    cursor = conn.cursor()
+
+    type_condition = ""
+    if part_type != "ANY":
+        type_condition = "AND Estim.ProdCode LIKE '%" + part_type + "%'"
+    else:
+        type_condition = "AND Estim.ProdCode != 'Component'"
+
+    sql_part_query =  "SELECT DISTINCT " \
+                            "   Estim.PartNo " \
+                            "FROM " \
+                            "   Estim " \
+                            "WHERE " \
+                            "   Estim.PartNo LIKE '%"+part_name+"%'" \
+                            "   AND Estim.ProdCode IS NOT NULL AND Estim.ProdCode != ''" \
+                            "" + type_condition + "" \
+                            ";"
+
+    cursor.execute(sql_part_query)
+
+    parts_found = []
+
+    for row in cursor.fetchall():
+        parts_found.append(row)
+
+    # print(parts_found)
+
+    return parts_found
+
+
+def get_part_where_used(part_name):
+    conn = pyodbc.connect(
+        'DRIVER={ODBC Driver 18 for SQL Server};'
+        'SERVER=10.1.10.31,1433;'
+        'DATABASE=VDI-JB2;'
+        'UID=python;'
+        r'PWD=3s0brK09%iPS$6o9^h%W;'
+        'Encrypt=yes;TrustServerCertificate=yes;'
+    )
+
+    cursor = conn.cursor()
+
+    sql_part_query = """
+                    SELECT 
+                        PartNo
+                    FROM
+                        Materials
+                    WHERE
+                        Materials.SubPartNo = ?;
+                    """
+    
+    cursor.execute(sql_part_query, (part_name,))
+
+    related_builds = []
+    for row in cursor.fetchall():
+            related_builds.append(row[0])
+
+    return related_builds
+
+
+def get_block_used_for_build(build_name):
+    part_bom = get_BOM(build_name)
+    subpart_bom = None
+    block_used = None
+
+    for part in part_bom:
+        product_code = part["part_type"]
+        if product_code.upper() == "COMPONENT":
+            subpart_bom = get_BOM(part["part_name"])
+            break
+        elif product_code.upper() == "BLOCK":
+            block_used = part["part_name"]
+
+    if subpart_bom:
+        for subpart in subpart_bom:
+            subproduct_code = subpart_bom["part_name"]
+            if subproduct_code.upper() == "BLOCK":
+                block_used = subpart["part_name"]
+                break
+
+    return block_used
+
+
+def get_part_with_type(part_name):
+    conn = pyodbc.connect(
+        'DRIVER={ODBC Driver 18 for SQL Server};'
+        'SERVER=10.1.10.31,1433;'
+        'DATABASE=VDI-JB2;'
+        'UID=python;'
+        r'PWD=3s0brK09%iPS$6o9^h%W;'
+        'Encrypt=yes;TrustServerCertificate=yes;'
+    )
+
+    cursor = conn.cursor()
+
+    sql_part_query = """
+                    SELECT 
+                        Estim.PartNo, 
+                        Estim.ProdCode 
+                    FROM
+                        Estim
+                    WHERE
+                        Estim.PartNo = ?;
+                    """
+    
+    cursor.execute(sql_part_query, (part_name,))
+
+
+    sql_associated_blocks_builds_query = """
+                                        SELECT
+                                            
+                                        """
+
+    parts_found = []
+
+    for row in cursor.fetchall():
+        parts_found.append(row)
+
+    return parts_found[0] if parts_found else None
+
+
+def get_part_info(part_name):
+    part_with_type = get_part_with_type(part_name)
+
+    if not part_with_type:
+        return
+    
+    builds_using_part = list(dict.fromkeys(get_part_where_used(part_name)))
+    blocks_using_part = []
+
+    for build in builds_using_part:
+        block = get_block_used_for_build(build)
+        if block:
+            blocks_using_part.append(block)
+    blocks_using_part = list(dict.fromkeys(blocks_using_part))
+
+    possible_lots = get_Lots(part_name)
+
+    part = {"part_name": part_with_type[0], "part_type": part_with_type[1]}
+    part["possible_lots"] = possible_lots
+    part["associated_blocks"] = blocks_using_part
+    part["associated_builds"] = builds_using_part
+
+    return part
+
 
 def get_BOM(build_name):
     category_pattern = re.compile(r'^([\w, ]*):')
@@ -176,17 +335,29 @@ def get_Lots(BOM_input):
 
     cursor = conn.cursor()
 
+    # sql_lots_query =    "SELECT DISTINCT " \
+    #                     "   ReceiverDet.LotNo " \
+    #                     "FROM " \
+    #                     "   ReceiverDet " \
+    #                     "INNER JOIN Materials " \
+    #                     "   ON ReceiverDet.PartNo = Materials.SubPartNo " \
+    #                     "WHERE " \
+    #                     "   Materials.SubPartNo LIKE '"+BOM_input+"' AND " \
+    #                     "   ReceiverDet.LotNo NOT LIKE '' AND " \
+    #                     "   ReceiverDet.LotNo NOT LIKE '<Multiple>' AND " \
+    #                     "   ReceiverDet.LotNo IS NOT NULL;"
+
     sql_lots_query =    "SELECT DISTINCT " \
-                        "   ReceiverDet.LotNo " \
-                        "FROM " \
-                        "   ReceiverDet " \
-                        "INNER JOIN Materials " \
-                        "   ON ReceiverDet.PartNo = Materials.SubPartNo " \
-                        "WHERE " \
-                        "   Materials.SubPartNo LIKE '"+BOM_input+"' AND " \
-                        "   ReceiverDet.LotNo NOT LIKE '' AND " \
-                        "   ReceiverDet.LotNo NOT LIKE '<Multiple>' AND " \
-                        "   ReceiverDet.LotNo IS NOT NULL;"
+                            "   BinLocations.LotNumber " \
+                            "FROM " \
+                            "   BinLocations " \
+                            "INNER JOIN Estim " \
+                            "   ON BinLocations.PartNo = Estim.PartNo " \
+                            "WHERE " \
+                            "   Estim.PartNo LIKE '"+BOM_input+"' AND " \
+                            "   BinLocations.LotNumber NOT LIKE '' AND " \
+                            "   BinLocations.LotNumber NOT LIKE '<Multiple>' AND " \
+                            "   BinLocations.LotNumber IS NOT NULL;"
          
     cursor.execute(sql_lots_query)
 
@@ -196,3 +367,33 @@ def get_Lots(BOM_input):
     #print(Lots)
 
     return Lots
+
+
+def get_associated_files(part_name):
+    conn = pyodbc.connect(
+            'DRIVER={ODBC Driver 18 for SQL Server};'
+            'SERVER=10.1.10.31,1433;'
+            'DATABASE=VDI-JB2;'
+            'UID=python;'
+            r'PWD=3s0brK09%iPS$6o9^h%W;'
+            'Encrypt=yes;TrustServerCertificate=yes;'
+        )
+    
+    cursor = conn.cursor()
+    
+    associated_files_query = """
+                        SELECT 
+                            *
+                        FROM
+                            PartFiles
+                        WHERE
+                            PartFiles.PartNo = ?;
+                        """
+
+    cursor.execute(associated_files_query, (part_name,))
+
+    associated_files = []
+    for row in cursor.fetchall():
+        associated_files.append(row[1])
+
+    return(associated_files)

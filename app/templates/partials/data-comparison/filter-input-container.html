@@ -1,0 +1,26 @@
+<div id="filter-input-container-{{ filter_uid }}">
+    {% if input_kind == "list" %}
+        <div id="filter-list-{{ filter_uid }}">
+            {% include "partials/data-comparison/string-input-for-list.html" %}
+        </div>
+        <button type="button"
+                hx-get="/add_filter_string_to_list/"
+                hx-vals='{"filter_uid": "{{ filter_uid }}"}'
+                hx-target="#filter-list-{{ filter_uid }}"
+                hx-swap="beforeend">Add String to List</button>
+    {% elif input_kind == "pair" %}
+        <input type="text" name="filter-value-{{ filter_uid }}" placeholder="Part">
+        <input type="text" name="filter-value-{{ filter_uid }}" placeholder="Lot">
+    {% elif input_kind == "bool" %}
+        <select name="filter-value-{{ filter_uid }}">
+            <option value="True">True</option>
+            <option value="False">False</option>
+        </select>
+    {% elif input_kind == "datetime" %}
+        <input type="datetime-local" name="filter-value-{{ filter_uid }}">
+    {% elif input_kind == "date" %}
+        <input type="date" name="filter-value-{{ filter_uid }}">
+    {% else %}
+        <input type="text" name="filter-value-{{ filter_uid }}">
+    {% endif %}
+</div>

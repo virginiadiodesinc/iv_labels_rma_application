@@ -3,7 +3,7 @@
 		<label>
 			Note Type:
 			<select name="note_type">
-				{% for type in ["GENERIC", "CURRENT_TEST", "REWORK_SUMMARY"] %}
+				{% for type in ["GENERIC", "CURRENT_TEST", "REWORK_SUMMARY", "FAST_CART_NUMBER", "CAPA_NUMBER", "JOB_NUMBER"] %}
 					<option {% if note and note.type.name == type %}selected{% endif %} value="{{ type }}">
 						{{type.replace("_", " ").replace("SUMMARY", "INFO")}}</option>
 				{% endfor %}
@@ -11,12 +11,12 @@
 		</label>
 	</div>
 	<div>
-		<label>
+		<label class="label-around-text-area">
 			Note:
-			<input type="text" 
+			<textarea type="text"
+					cols="50"
 					name="note"
-					size="40"
-					value="{{note.note if note and note.note else ''}}">
+					class="note-text-area">{{note.note if note and note.note else ''}}</textarea>
 		</label>
 	</div>
 	<div class="delete-row-button-container">

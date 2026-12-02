@@ -91,8 +91,8 @@ def populate_info_from_build_file():
 			{"part_name": diode_2_name, "quantity": diode_2_quantity, "part_type": "DIODE", "part_lot": diode_2_lot},
 			{"part_name": circuit_2_name, "quantity": 1, "part_type": "CIRCUIT", "part_lot": circuit_2_lot},
 			{"part_name": pcb_name, "quantity": 1, "part_type": "PCB", "part_lot": pcb_lot},
-			{"part_name": filter_1_name, "quantity": 1, "part_type": "FILTER", "part_lot": filter_1_lot},
-			{"part_name": filter_2_name, "quantity": 1, "part_type": "FILTER", "part_lot": filter_2_lot},
+			{"part_name": filter_1_name, "quantity": 1, "part_type": "CIRCUIT", "part_lot": filter_1_lot},
+			{"part_name": filter_2_name, "quantity": 1, "part_type": "CIRCUIT", "part_lot": filter_2_lot},
 			{"part_name": mmic_name, "quantity": 1, "part_type": "MMIC", "part_lot": mmic_lot}
 		]
 
@@ -100,6 +100,8 @@ def populate_info_from_build_file():
 			part_name_without_whitespace = re.sub(r"\s+", "", part["part_name"]).lower()
 			if (part_name_without_whitespace == "" or part_name_without_whitespace == "na" or part_name_without_whitespace == "n/a"):
 				part_rows.remove(part)
+			if (not part["part_lot"]):
+				part["part_lot"] = "Unknown"
 
 		note_rows = []
 		for note in build_dict.get("notes", []):
@@ -116,7 +118,7 @@ def populate_info_from_build_file():
 			if (note_without_whitespace == "" or note_without_whitespace == "na" or note_without_whitespace == "n/a"):
 				note_rows.remove(note)
 
-		return render_template("partials/block-forms/build-file-population-response.html", block=build_dict, parts=part_rows, notes=note_rows, populated_build_name=build_dict["full_build_name"])
+		return render_template("partials/block-forms/block-and-build-population.html", block=build_dict, parts=part_rows, notes=note_rows)
 
 	return "No file uploaded", 204
 
@@ -1037,8 +1039,9 @@ def get_diode_spec_sheet():
 		runcode_form = request.form
 		runcode = runcode_form.get("spec-sheet-runcode-input")
 		html_table = dss.get_html_table_from_runcode(runcode)
+		file_path = dss.get_file_path_from_runcode(runcode)
 
-		return render_template("partials/iv-page/iv-spec-table.html", runcode=runcode, html_table=html_table)
+		return render_template("partials/iv-page/iv-spec-table.html", runcode=runcode, html_table=html_table, file_path=file_path)
 	
 	except:
 		print("Sorry, something went wrong with pulling the diode spec sheet.")

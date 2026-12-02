@@ -1,0 +1,39 @@
+{% from "partials/data-comparison/macros.html" import field %}
+
+{# ---- values used by the summary line ---- #}
+{% set flag_names = yellow_flag_columns() %}
+{% set active_flags = [] %}
+{% if build.yellow_flags %}
+    {% for name in flag_names %}
+        {% if build.yellow_flags[name] %}{% set _ = active_flags.append(name) %}{% endif %}
+    {% endfor %}
+{% endif %}
+{% set build_name = build.full_build_name or build.pb2_build_name or build.pb1_build_name or "—" %}
+
+{# build_open / open_section / edit_section / edit_error / form are only set
+   when this row is re-rendered after a save; normally they're undefined. #}
+<div class="build-data-row" data-block-id="{{ build.block_id }}">
+    <details class="build-details" {% if build_open %}open{% endif %}>
+        <summary class="build-summary">
+            <span class="build-summary-id">{{ build.block_id }}</span>
+            <span class="build-summary-name">{{ build_name }}</span>
+            {% if build.flagged %}<span class="badge badge-flagged">Flagged</span>{% endif %}
+            {% if active_flags %}<span class="badge badge-yellow">Yellow flags: {{ active_flags|length }}</span>{% endif %}
+        </summary>
+
+        <div class="build-sections">
+
+            {# the four registry-driven, editable sections #}
+            {% for section_name in ["inspection", "pb1", "pb2", "full_build", "meta"] %}
+                {% include "partials/data-comparison/section.html" %}
+            {% endfor %}
+
+            {% include "partials/data-comparison/yellow-flags-section.html" %}
+
+            {% include "partials/data-comparison/parts-section.html" %}
+
+            {% include "partials/data-comparison/notes-section.html" %}
+
+        </div>
+    </details>
+</div>

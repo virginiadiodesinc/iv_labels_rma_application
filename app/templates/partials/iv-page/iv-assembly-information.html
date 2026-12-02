@@ -1,3 +1,6 @@
+{% from "macros/search-suggestions.html" import part_search_attributes %}
+{% from "macros/search-suggestions.html" import part_search_datalist_attributes %}
+
 <form id="iv-assembly-information-form" class="iv-assembly-information-form">
 	<div id="iv-build-info-container" class="iv-build-info-container">
 		<label> Block Engraving
@@ -5,7 +8,11 @@
 					oninput="sanitizeInput(this, ILLEGAL_FILENAME_CHARACTERS, true)"
 					name="iv-block-engraving"
 					value="{{iv_data.block_name | upper if iv_data and iv_data.block_name else ''}}"
-					>
+					{{ part_search_attributes('BLOCK', 'iv-block-search-results') }}
+				>
+				<datalist id="iv-block-search-results">
+					{% include "partials/search/search-suggestion-results.html" %}
+				</datalist>
 		</label>
 		<label> Block Serial Number
 			<input type="text"
@@ -14,7 +21,7 @@
 					value="{{iv_data.build_sn if iv_data and iv_data.build_sn else ''}}"
 					size="7">
 		</label>
-		<label> Revision Letter
+		<label> Build Revision
 			<input type="text"
 					oninput="sanitizeInput(this, ILLEGAL_FILENAME_CHARACTERS, true)"
 					name="iv-block-revision"
@@ -27,7 +34,11 @@
 					oninput="sanitizeInput(this, ILLEGAL_FILENAME_CHARACTERS, true)"
 					name="iv-build-name"
 					value="{{iv_data.build_name | upper if iv_data and iv_data.build_name else ''}}"
-					>
+					{{ part_search_attributes('COMPONENT', 'iv-build-name-search-results') }}
+			>
+			<datalist id="iv-build-name-search-results">
+				{% include "partials/search/search-suggestion-results.html" %}
+			</datalist>
 		</label>
 		<button
 			hx-post="/import_block_identifiers_to_iv/"
@@ -36,22 +47,57 @@
 			hx-swap="innerHTML">
 			Get Block Identifiers from Build Side
 		</button>
+		<br>
+		<button 
+			class="important-button"
+			id="open-iv-button"
+			hx-post="/select_iv_from_db/"
+			hx-target="#generic-popup"
+			hx-swap="outerHTML"
+			hx-include="#iv-assembly-information-form"
+			hx-disabled-elt="#iv-control-buttons button">
+			Search IVs in DB
+		</button>
+		<span>
+			<label> Search By:
+				<select hx-preserve id="iv-search-by" name="iv-search-by">
+					{% for search_option in ["Block ID", "Build Name", "Diode"] %}
+					<option value="{{ search_option }}">
+						{{ search_option }}
+					</option>
+					{% endfor %}
+				</select>
+			</label>
+			<label> Max Responses:
+				<select hx-preserve id="iv-search-max-responses" name="iv-search-max-responses">
+					{% for max_response_count in [10, 25, 50] %}
+						<option value="{{ max_response_count }}">
+							{{ max_response_count }}
+						</option>
+					{% endfor %}
+				</select>
+			</label>
+		</span>
 	</div>
 	<div id="iv-part-information-container" class="iv-part-information-container">
 		<div class="iv-diode-information-line">
 			<label> Diode
 				<input type="text" 
 							name="part" 
-							size="30"
+							size="40"
 							id="iv-diode-name"
 							value="{{iv_data.diode if iv_data and iv_data.diode else ''}}"
+							list="iv-diode-search-results"
 							hx-get="/search_part_lots/"
-							hx-trigger="{% if suppress_lot_search %}keyup changed delay:300ms{% else %}revealed, keyup changed delay:300ms{% endif %}"
+							hx-trigger="{% if suppress_lot_search %}input changed delay:300ms{% else %}revealed, input changed delay:300ms{% endif %}"
 							hx-target="next .lot-container"
 							hx-include="closest .iv-diode-information-line"
 							oninput="sanitizeInput(this, ILLEGAL_FILENAME_CHARACTERS, true)">
 				<input type="hidden" name="lot" class="part-row-pending-lot" value="{{ iv_data['diode_lot'] if part else '' }}">
 			</label>
+			<datalist id="iv-diode-search-results" {{ part_search_datalist_attributes('DIODE', 'iv-diode-name') }}>
+				{% include "partials/search/search-suggestion-results.html" %}
+			</datalist>
 			<div class="lot-container">
 				{% set current_lot = iv_data.diode_lot.lower()
 					if iv_data is defined and iv_data.diode_lot
@@ -64,17 +110,21 @@
 		<div class="iv-circuit-information-line">
 			<label> Circuit
 				<input type="text" 
-							size="30"
+							size="40"
 							name="part" 
 							id="iv-circuit-name"
+							list="iv-circuit-search-results"
 							value="{{iv_data.circuit if iv_data and iv_data.circuit else ''}}"
 							hx-get="/search_part_lots/"
-							hx-trigger="{% if suppress_lot_search %}keyup changed delay:300ms{% else %}revealed, keyup changed delay:300ms{% endif %}"
+							hx-trigger="{% if suppress_lot_search %}input changed delay:300ms{% else %}revealed, input changed delay:300ms{% endif %}"
 							hx-target="next .lot-container"
 							hx-include="closest .iv-circuit-information-line"
 							oninput="sanitizeInput(this, ILLEGAL_FILENAME_CHARACTERS, true)">
 				<input type="hidden" name="lot" class="part-row-pending-lot" value="{{ iv_data['circuit_lot'] if part else '' }}">
 			</label>
+			<datalist id="iv-circuit-search-results" {{ part_search_datalist_attributes('CIRCUIT', 'iv-circuit-name') }}>
+				{% include "partials/search/search-suggestion-results.html" %}
+			</datalist>
 			<div class="lot-container">
 				{% set current_lot = iv_data.circuit_lot.lower()
 					if iv_data is defined and iv_data.circuit_lot
@@ -96,6 +146,7 @@
 					name="iv-additional-info"
 					oninput="sanitizeInput(this, ILLEGAL_FILENAME_CHARACTERS, false)"
 					value="{{iv_data.additional_info if iv_data and iv_data.additional_info else ''}}"
+					size="35"
 					>
 		</label>
 

@@ -16,7 +16,7 @@
 		hx-target="#actual-parts-container"
 		hx-swap="beforeend"
 		>
-		Add Custom Part
+		Add Blank Part
 	</button>
 
 	<button
@@ -31,34 +31,39 @@
 	</button>
 
 	<button
-		id="clear-build-parts-button"
-		name="clear-build-parts-button"
-		hx-get="/clear_build_parts"
-		hx-target="#actual-bom-container"
-		hx-swap="innerHTML"
-		>
-		Clear Build List
-	</button>
-
-	<button
 		class="important-button"
 		id="save-build-button"
 		name="save-build-button"
 		hx-post="/save_build_info/"
 		hx-include="#full-build-form, #block-info, #inspection-info, #pb1-info, #pb2-info"
+		hx-vals='{"print_label": "true"}'
 		hx-target="#generic-popup"
 		hx-swap="outerHTML"
 		>
 		Save/Print Build Info
 	</button>
+
+	<button
+		class="important-button"
+		id="clear-build-parts-button"
+		name="clear-build-parts-button"
+		hx-get="/clear_build_parts"
+		hx-target="#actual-bom-container"
+		hx-swap="innerHTML"
+		hx-on:htmx:after-request="colorBOMAndActualParts()"
+		>
+		Clear Build List
+	</button>
+
+	<div class="line-break"></div>
 	
 	<div id="actual-bom-container" class="actual-bom-list">
-		<div id="actual-parts-container">
+		<div id="actual-parts-container" class="actual-parts-container">
 			{% for part in parts %}
 				{% include "partials/build-page/part-row.html" %}
 			{% endfor %}
 		</div>
-		<div id="actual-notes-container">
+		<div id="actual-notes-container" class="actual-notes-container">
 			{% for note in notes %}
 				{% include "partials/build-page/note-row.html" %}
 			{% endfor %}
