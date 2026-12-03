@@ -221,7 +221,7 @@ def validate_part_row():
 	jb2_part_info = jb2.get_part_info(part_name)
 	part_matches = bool(jb2_part_info)
 	if part_matches:
-		type_matches = (part_type == jb2_part_info[1])
+		type_matches = (part_type == jb2_part_info["part_type"])
 	lot_selected = part_lot != "Choose" and part_lot.strip() != ""
 	part_name_listed = bool(part_name)
 
@@ -232,7 +232,7 @@ def validate_part_row():
 	elif not part_matches:
 		issues.append("This part does not match any part names from JB2.")
 	if "type_matches" in locals() and type_matches is False:
-		issues.append(f"This part type is different than the JB2-listed part type which is {jb2_part_info[1]}.")
+		issues.append(f"This part type is different than the JB2-listed part type which is {jb2_part_info['part_type']}.")
 	if not lot_selected:
 		issues.append("This part does not have a lot selected.")
 

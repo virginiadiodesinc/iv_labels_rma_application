@@ -121,7 +121,7 @@ def get_block_used_for_build(build_name):
 
     if subpart_bom:
         for subpart in subpart_bom:
-            subproduct_code = subpart_bom["part_name"]
+            subproduct_code = subpart["part_type"]
             if subproduct_code.upper() == "BLOCK":
                 block_used = subpart["part_name"]
                 break
