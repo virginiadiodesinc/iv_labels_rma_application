@@ -26,9 +26,10 @@
         <div id="spec-table-text-container" class="selectable-text">
             {{ html_table | safe }}
         </div>
-        <p id="iv-spec-file-link" class="selectable-text" href="{{ file_path }}">
+        <a id="iv-spec-file-link" class="selectable-text open-file" href="#" data-path="{{ file_path }}">
             {{ file_path }}
-        </p>
+        </a>
+        <div class="small-line-break"></div>
         <button id="spec-sheet-clear-button"
                 hx-post="/clear_diode_spec_sheet/"
                 hx-swap="innerHTML"

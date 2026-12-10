@@ -837,7 +837,7 @@ summary:has(:is(h1, h2, h3, h4, h5, h6)) {
 }
 
 .tooltip-box {
-	position: fixed;      /* out of flow, relative to the viewport */
+	position: absolute;      /* out of flow, relative to the viewport */
 	/* No top/left/bottom/right on purpose: see note below */
 	margin-top: 6px;      /* small gap below the "?" */
 
@@ -864,4 +864,8 @@ summary:has(:is(h1, h2, h3, h4, h5, h6)) {
 .tooltip-wrapper:focus-within .tooltip-box {
 	visibility: visible;
 	opacity: 1;
+}
+
+.highlighted-spec {
+	background-color: yellow;
 }

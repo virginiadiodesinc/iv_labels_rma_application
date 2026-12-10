@@ -81,7 +81,7 @@
 				<input type="hidden" name="rs-4pt" value="{{iv_data.rs_4pt if iv_data and iv_data.rs_4pt is not none else ''}}">
 			</td>
 		</tr>
-		<tr>
+		<tr class="highlighted-spec">
 			<td>Rs</td>
 			<td>= [ΔV1 - ΔV2] / [1mA - 100uA] =</td>
 			<td>{{iv_data.rs_1|float|round(2, 'floor') if iv_data and iv_data.rs_1 is not none else ''}}</td>
@@ -168,7 +168,7 @@
 			<td>{{ iv_data.max_current ~ '0uA' if iv_data and iv_data[iv_data.max_current ~ '0uA'] is not none else '10 uA' }}</td>
 			<td>{{(iv_data[iv_data.max_current ~ '0uA']|float * 1000)|round(2, 'floor') if iv_data and iv_data[iv_data.max_current ~ '0uA'] is not none else ''}}</td>
 		</tr>
-		<tr>
+		<tr class="highlighted-spec">
 			<td>{{ iv_data.max_current ~ 'uA' if iv_data and iv_data[iv_data.max_current ~ 'uA'] is not none else '1 uA'}}</td>
 			<td>{{(iv_data[iv_data.max_current ~ 'uA']|float * 1000)|round(2, 'floor') if iv_data and iv_data[iv_data.max_current ~ 'uA'] is not none else ''}}</td>
 		</tr>
@@ -197,7 +197,7 @@
 			<td>DeltaV1 (mV)</td>
 			<td>{{(iv_data.dv1|float * 1000)|round(2, 'floor') if iv_data and iv_data.dv1 is not none else ''}}</td>
 		</tr>
-		<tr>
+		<tr class="highlighted-spec">
 			<td>DeltaV2 (mV)</td>
 			<td>{{(iv_data.dv2|float * 1000)|round(2, 'floor') if iv_data and iv_data.dv2 is not none else ''}}</td>
 		</tr>
@@ -206,6 +206,7 @@
 			<td>{{(iv_data.dv3|float * 1000)|round(2, 'floor') if iv_data and iv_data.dv3 is not none else ''}}</td>
 		</tr>
 	</table>
+	<p>These highlighted specs may not be accurate to your particular diode/assembly!</p>
 	<table class="hidden-inputs">
 		<tr>
 			<input type="hidden" name="iv-polarity" value="{{iv_data.polarity if iv_data and iv_data.polarity is not none else ''}}">

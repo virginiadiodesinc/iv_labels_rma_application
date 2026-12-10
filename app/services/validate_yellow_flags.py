@@ -65,12 +65,14 @@ def validate_bom_matches(build_name, part_list):
     bom = jb2.get_BOM(build_name)
     part_comparison_dict = {}
     for bom_part in bom[:]:
-        if bom_part["part_type"] == "BLOCK":
-            bom.remove(bom_part)
-        if "PB2" in bom_part["part_name"]:
+        if bom_part["part_type"] == "COMPONENT":
             sub_bom = jb2.get_BOM(bom_part["part_name"])
             bom.remove(bom_part)
             bom.extend(sub_bom)
+    for bom_part in bom[:]:
+        if bom_part["part_type"] == "BLOCK":
+            bom.remove(bom_part)
+
 
     for bom_part in bom:
         part_name = bom_part["part_name"]
