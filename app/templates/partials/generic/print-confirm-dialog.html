@@ -1,0 +1,53 @@
+<div 
+    id="generic-popup"
+    class="modal-overlay"
+    data-yellow-flags-found="{{ yellow_flags_found | lower if yellow_flags_found else false}}"
+>
+    <div class="modal">
+
+        <p>
+            Please choose which labels you would like to print.
+        </p>
+
+        <form id="label-print-select-form" class="label-select-form">
+            <label>
+                Inspection
+                <input type="checkbox" id="inspection-print-button" name="inspection-print-button">
+            </label>
+            <label>
+                PB1
+                <input type="checkbox" id="pb1-print-button" name="pb1-print-button">
+            </label>
+            <label>
+                PB2
+                <input type="checkbox" id="pb2-print-button" name="pb2-print-button">
+            </label>
+            <label>
+                Full Build
+                <input type="checkbox" id="full-build-print-button" name="full-build-print-button">
+            </label>
+        </form>
+
+        <div class="line-break"></div>
+
+        <div class="button-row">
+            <button
+                id="print-labels-button"
+                hx-post="/print_labels_without_saving/"
+                hx-include='#pb1-info, #pb2-info, #block-info, #inspection-info, #full-build-form, #label-print-select-form'
+                hx-vals='{"confirmed": "true"}'
+                hx-target="#generic-popup"
+                hx-swap="outerHTML"
+                hx-disabled-elt="this">
+                Confirm
+            </button>
+
+            <button
+                hx-post="/cancel_generic_dialog/"
+                hx-target="#generic-popup"
+                hx-swap="outerHTML">
+                Cancel
+            </button>
+        </div>
+    </div>
+</div>
