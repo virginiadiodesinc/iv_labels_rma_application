@@ -1,4 +1,4 @@
-from flask import Blueprint, request, render_template
+from flask import Blueprint, current_app, request, render_template
 from app.services import field_registry as fr
 from app.services import validate_red_flags as vrf
 from app.services import delete_orchestrator
@@ -24,7 +24,7 @@ def _handle_build_block_delete(route_name, red_flag_checks, orchestrator_fn):
     result = orchestrator_fn(block_id)
 
     if not result.success:
-        print(result)
+        current_app.logger.error(result)
         return render_template(
             "partials/generic/delete-error.html",
             failure_cause=result.failure_cause,

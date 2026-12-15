@@ -32,10 +32,10 @@ def create_app():
 	try:
 		start = time.time()
 		app.config["doc_001_table"] = doc_index.build_doc_table(config.doc_001_url)
-		print(f"Doc table built in {time.time() - start:.2f}s")
+		app.logger.info(f"Doc table built in {time.time() - start:.2f}s")
 	except Exception:
 		logging.exception("Failed to build doc table")
-		print("Failed to build doc table")
+		app.logger.info("Failed to build doc table")
 		app.config["doc_001_url"] = None
 
 	from app.routes import (
@@ -61,12 +61,12 @@ def create_app():
 	from sqlalchemy import inspect
 
 	Base.metadata.create_all(bind=engine)
-	print("Database created.")
+	app.logger.info("Database created.")
 
 	inspector = inspect(engine)
 
-	print("Database initialized.")
-	print("Tables:", inspector.get_table_names())
+	app.logger.info("Database initialized.")
+	app.logger.info("Tables: " + str(inspector.get_table_names()))
 
 	# session teardown
 	@app.teardown_appcontext

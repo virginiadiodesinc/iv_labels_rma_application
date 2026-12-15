@@ -49,11 +49,11 @@ def run_flask():
 	try:
 		start = time.time()
 		app = create_app()
-		print(f"App created in {time.time() - start:.2f}s")
+		app.logger.info(f"App created in {time.time() - start:.2f}s")
 		app.run(host="127.0.0.1", port=5000, debug=False, use_reloader=False)
 	except Exception:
 		logging.exception("Flask thread crashed")
-		print("Flask thread crashed - see app.log")
+		app.logger.info("Flask thread crashed - see app.log")
 
 def main():
 	""" Main function

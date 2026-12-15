@@ -47,7 +47,6 @@ def get_individual_jb2_part_info():
 	"""
 	part_name = request.args.get("searched-part-name")
 	part = jb2.get_part_info(part_name)
-	print(part)
 	
 	return render_template("partials/search/searched-part-list.html", searched_part=part)
 

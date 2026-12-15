@@ -1,4 +1,4 @@
-from flask import Blueprint, request, render_template
+from flask import Blueprint, request, render_template, current_app
 from app.services import field_registry as fr
 from app.services import save_orchestrator
 from app.services import validate_red_flags as vrf
@@ -73,7 +73,7 @@ def _handle_save(route_name, red_flag_checks, yellow_flag_checks, orchestrator_f
         result = orchestrator_fn(canonical)
 
     if not result.success:
-        print(result)
+        current_app.logger.error(result)
         return render_template(
             "partials/generic/save-error.html",
             failure_cause=result.failure_cause,
@@ -81,7 +81,7 @@ def _handle_save(route_name, red_flag_checks, yellow_flag_checks, orchestrator_f
 
     if result.warning:
         # Saved fine; a superseded file just couldn't be cleaned up.
-        print(result.warning)
+        current_app.logger.warning(result.warning)
 
     # Was `if print:` -- the builtin, always truthy, so the full-build route
     # printed on every save regardless of the checkbox, and ignored print_fn.
@@ -202,7 +202,7 @@ def save_iv_info():
     )
 
     if not result.success:
-        print(result)
+        current_app.logger.error(result)
         return render_template("partials/generic/save-error.html", failure_cause=result.failure_cause), 200
 
     return render_template("partials/generic/save-success.html"), 200
@@ -293,11 +293,11 @@ def save_inspection_sequence():
 
         result = save_orchestrator.save_inspection_info(canonical)
         if not result.success:
-            print(e["sn"], result)
+            current_app.logger.error(e["sn"], result)
             failed.append({"sn": e["sn"], "cause": result.failure_cause})
             continue  # keep going; each block is independent
         if result.warning:
-            print(e["sn"], result.warning)
+            current_app.logger.warning(e["sn"], result.warning)
 
         print_error = None
         if print_label:
@@ -307,7 +307,7 @@ def save_inspection_sequence():
             try:
                 print_service.print_block_inspection(e["form"])
             except Exception as exc:
-                print(e["sn"], "print failed:", exc)
+                current_app.logger.error(e["sn"], "print failed:", exc)
                 print_error = str(exc)
         saved.append({"sn": e["sn"], "print_error": print_error})
 

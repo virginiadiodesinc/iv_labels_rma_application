@@ -1,3 +1,4 @@
+from flask import current_app
 import pyvisa
 
 class SMU_K2611B():
@@ -169,7 +170,7 @@ class SMU_2611B():
 			
 			return True
 		except Exception as e:
-			print("Keithley connection failed")
+			current_app.logger.error("Keithley connection failed")
 			self.inst
 			return False
 
@@ -301,10 +302,8 @@ class SMU_2611B():
 
 	# 	self.inst.write('F0,1X') #Sources voltage, measures current (sweep)
 
-	# 	print(self.L_command_polarity)
 	# 	self.inst.write(self.L_command_polarity+'X')
-
-	# 	print(self.Q_command_polarity)
+	
 	# 	self.inst.write(self.Q_command_polarity+'X')
 
 	# 	self.inst.write('N1X') #Operate mode
@@ -483,12 +482,14 @@ class SMU_2611B():
 		self.inst.write(f'SweepILogMeasureV(smua, {self.minimum_current}, {self.maximum_current}, .5, {self.total_points})')
 		currents = self.inst.query_ascii_values('printbuffer(1, smua.nvbuffer1.n, smua.nvbuffer1.sourcevalues)')
 		voltages = self.inst.query_ascii_values('printbuffer(1, smua.nvbuffer1.n, smua.nvbuffer1.readings)')
-		print(currents, voltages)
+		current_app.logger.info("currents: " + currents)
+		current_app.logger.info("voltages: " + voltages)
 
 		self.inst.write(f'SweepILogMeasureV(smua, {self.maximum_current}, {self.minimum_current}, .5, {self.total_points})')
 		currents = self.inst.query_ascii_values('printbuffer(1, smua.nvbuffer1.n, smua.nvbuffer1.sourcevalues)')
 		voltages = self.inst.query_ascii_values('printbuffer(1, smua.nvbuffer1.n, smua.nvbuffer1.readings)')
-		print(currents, voltages)
+		current_app.logger.info("currents: " + currents)
+		current_app.logger.info("voltages: " + voltages)
 	
 	def takeHeatTest(self):
 		"""
@@ -562,10 +563,8 @@ class SMU_2611B():
 
 		self.inst.write('S1X') #Integration time medium
 
-		print(self.L_command_reverse)
 		self.inst.write(self.L_command_reverse+'X')
 
-		print(self.Q_command_reverse)
 		self.inst.write(self.Q_command_reverse+'X')
 
 		self.inst.write('N1X') #Operate mode

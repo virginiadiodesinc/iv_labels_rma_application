@@ -15,8 +15,6 @@ def write_block_file(block_dict):
 	rows = []
 	i = 0
 
-	print(block_dict)
-
 	rows.append(block_dict['block_engraving'] + ' ' + block_dict['PB1_name'])
 	rows.append(block_dict['block_sn'] + ' ' + '12' + ' ' + '12')
 	rows.append(block_dict['inspection_date'])
@@ -61,9 +59,6 @@ def write_build_file(block_dict, build_dict, build_name):
 	i = 0
 
 	build_name_with_suffix = su.get_build_name_with_suffix(build_name, block_dict['block_engraving'])
-
-	print(block_dict)
-	print(build_dict)
 
 	rows.append(block_dict['block_engraving'] + ' ' + block_dict['PB1_name'])
 	rows.append(block_dict['block_sn'] + ' ' + '12' + ' ' + '12')
@@ -136,9 +131,6 @@ def write_IV_file(info_dict, IV_dict, Vup_list, Vdown_list, I_source_list):
 	i = 0
 
 	build_name_with_suffix = su.get_build_name_with_suffix(info_dict['build_name'], info_dict['block_engraving'])
-
-	print("INFO", info_dict)
-	print("IV INFO", IV_dict)
 
 	rows.append(build_name_with_suffix + ' ' +
 				'B' + info_dict['build_sn'] + ' ' +

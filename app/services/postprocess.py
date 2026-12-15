@@ -1,3 +1,4 @@
+from flask import current_app
 import numpy as np
 import pandas as pd
 import statistics
@@ -44,9 +45,6 @@ def convert_keithley_string_to_list(keithley_string):
     return keithley_list
 
 def calculate_iv_parameters(current_list, voltage_up_list, voltage_down_list):
-    # print("current_list: ", current_list)
-    # print("voltage_up_list: ", voltage_up_list)
-    # print("voltage_down_list: ", voltage_down_list)
     # POINTS PER DECADE IS TOTAL NUMBER OF POINTS (- 1) / 4
     points_per_decade = int((len(current_list) - 1) / 4)
 
@@ -87,7 +85,7 @@ def calculate_iv_parameters(current_list, voltage_up_list, voltage_down_list):
 
         # GET YOUR SLOPE AND INTERCEPT USING THIS LINREGRESS
         if len(np.unique(voltage_without_rs_list)) <= 1:
-            print("Warning: All x values are identical. Skipping regression.")
+            current_app.logger.info("Warning: All x values are identical. Skipping regression.")
             slope, intercept = 0.0, np.mean(natural_log_current_list)
         slope, intercept, _, _, _ = linregress(voltage_without_rs_list, natural_log_current_list)
 

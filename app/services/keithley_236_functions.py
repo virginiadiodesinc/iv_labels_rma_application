@@ -1,4 +1,5 @@
 import time
+from flask import current_app
 import pyvisa
 
 # FUNCTION TO CHECK FOR REAL OR FAKE KEITHLEY
@@ -69,7 +70,7 @@ class SMU_K236():
 			self.inst = rm.open_resource(gpib_address)
 			return True
 		except Exception as e:
-			print("Keithley connection failed")
+			current_app.logger.warning("Keithley connection failed")
 			self.inst
 			return False
 
@@ -236,10 +237,8 @@ class SMU_K236():
 
 		self.inst.write('F0,1X') #Sources voltage, measures current (sweep)
 
-		print(self.L_command_polarity)
 		self.inst.write(self.L_command_polarity+'X')
 
-		print(self.Q_command_polarity)
 		self.inst.write(self.Q_command_polarity+'X')
 
 		self.inst.write('N1X') #Operate mode
@@ -446,10 +445,6 @@ class SMU_K236():
 		self.inst.write('H0X') #Execute sweep
 		self.wait_for_sweep_done()
 
-		# print("HEX: ", hex(status_byte))
-		# print("NORMAL: ", status_byte)
-		# print("BINARY: ", bin(status_byte))
-
 		self.inst.write('N0X') #Standby mode
 
 		#source_values_down = self.inst.query("G1,2,2X") #Current values, these are identical to source_values_up but in reverse, so this is redundant
@@ -459,7 +454,7 @@ class SMU_K236():
 
 		end_time = time.time()
 		elapsed_time = end_time - start_time
-		print(f"IV sweep completed in {elapsed_time:.2f} seconds.")
+		current_app.logger.info(f"IV sweep completed in {elapsed_time:.2f} seconds.")
 		
 		return source_values_up, measure_values_up, measure_values_down
 	
@@ -535,10 +530,8 @@ class SMU_K236():
 
 		self.inst.write('S1X') #Integration time medium
 
-		print(self.L_command_reverse)
 		self.inst.write(self.L_command_reverse+'X')
 
-		print(self.Q_command_reverse)
 		self.inst.write(self.Q_command_reverse+'X')
 
 		self.inst.write('N1X') #Operate mode

@@ -1,6 +1,6 @@
 import os
 import re
-from flask import Blueprint, render_template, request
+from flask import Blueprint, current_app, render_template, request
 from app.db.queries import *
 from app.services import build_file_converter as build_converter, block_file_converter as block_converter, iv_file_converter as iv_converter
 import plotly.express as px
@@ -396,7 +396,7 @@ def attempt_save_block_file():
 				add_table_entry(db_session, Build_Info, **new_entry)
 				return "Block file written", 204
 	else:
-		print("Block engraving does not match any entry on Block Name List.")
+		current_app.logger.warning("Block engraving does not match any entry on Block Name List.")
 		return render_template("partials/build-page/confirm-block-file-save.html")
 	
 @file_bp.post("/confirm_block_file_save/")
@@ -705,7 +705,7 @@ def attempt_save_build_file():
 			update_table_entry(db_session, Build_Info, build_data.get("block-engraving-input", "")+" "+build_data.get("block-serial-number-input", "")+" "+db_block_rev, **updates)
 			return "Build file written", 204
 	else:
-		print("Mismatches found")
+		current_app.logger.warning("Mismatches found")
 		return render_template("partials/build-page/confirm-build-file-save.html", differences=mismatched_quantities_list, build_name_match=build_name_comparator)
 
 @file_bp.post("/confirm_build_file_save/")
@@ -1044,7 +1044,7 @@ def get_diode_spec_sheet():
 		return render_template("partials/iv-page/iv-spec-table.html", runcode=runcode, html_table=html_table, file_path=file_path)
 	
 	except:
-		print("Sorry, something went wrong with pulling the diode spec sheet.")
+		current_app.logger.error("Sorry, something went wrong with pulling the diode spec sheet.")
 		return (render_template("partials/iv-page/iv-spec-table.html", runcode=runcode, error=True))
 
 

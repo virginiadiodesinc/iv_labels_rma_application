@@ -102,39 +102,3 @@ def get_build_name_with_suffix(build_name, block_engraving, custom_build_suffix)
 	build_name_with_suffix = build_name + "_" + build_revision_suffix
 
 	return build_name_with_suffix
-
-def main():
-	random_part_list = [
-	"A4APED11.5FGXXX_LOT1111",
-	"WR6.5X2SHMPCBR1(Lot#20231019 R2 = 392ohm",
-	"WR6.5SHMPCBR2   LOT#: 20240312",
-	"WR8.0LNABBPCBR1 Lot 20260603",
-	"WR10IAMCHPPCBR12Lot20260129",
-	"210X2_2510-198G_AL121-Z1.5D",
-	"175X2_REV_201502_12345"
-	]
-
-	random_serial_list = [
-		"3-01",
-		"01-999",
-		"2-02B",
-		"4-05AA"
-	]
-	
-	for text in random_part_list:
-		part, lot, extra = separate_part_and_lot(text)
-		print("Part: ", part)
-		print("Lot: ", lot)
-		print("Extra: ", extra)
-	
-	for text in random_serial_list:
-		serial_number, revision = separate_serial_number_and_revision(text)
-		print("Serial Number: ", serial_number)
-		print("Revision: ", revision)
-
-	return
-
-
-if __name__ == "__main__":
-	main()
-	

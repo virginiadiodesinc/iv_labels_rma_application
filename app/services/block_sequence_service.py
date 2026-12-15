@@ -21,19 +21,3 @@ def create_serial_number_sequence(lot_prefix: str, delimiter: str, start_sn: str
 
     width = len(start_sn) if padded else 0
     return [f"{lot_prefix}{delimiter}{str(n).zfill(width)}{suffix}" for n in range(start, end + 1)]
-
-
-# def main():
-#     test_1 = create_serial_number_sequence("1", "-", "5", "15")
-#     test_2 = create_serial_number_sequence("2", "-", "07", "10")
-#     test_3 = create_serial_number_sequence("3", "-", "001", "101")
-#     # fail_1 = create_serial_number_sequence("4", "-", "07", "010")
-#     # fail_2 = create_serial_number_sequence("5", "-", "08", "07")
-
-#     print(test_1)
-#     print(test_2)
-#     print(test_3)
-
-
-# if __name__ == "__main__":
-#     main()
