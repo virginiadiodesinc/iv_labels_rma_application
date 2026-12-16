@@ -22,48 +22,68 @@ import pandas as pd
 from app import config
 
 def separate_part_and_lot(part_and_lot_text):
-	part_and_lot_text = part_and_lot_text.upper()
-	part = ""
-	lot = ""
-	extra = ""
-	split_text = []
+    part_and_lot_text = part_and_lot_text.upper()
+    part = ""
+    lot = ""
+    extra = ""
+    split_text = []
 
-	# IF EMPTY STRING (OR JUST WHITESPACE)
-	if len(part_and_lot_text.split()) == 0:
-		return part, lot, extra
+    # IF EMPTY STRING (OR JUST WHITESPACE)
+    if len(part_and_lot_text.split()) == 0:
+        return part, lot, extra
 
-	# TRY TO SPLIT VIA WORD 'LOT'
-	if "LOT" in part_and_lot_text:
-		split_text = part_and_lot_text.split('LOT')
+    # TRY TO SPLIT VIA KEYWORDS
+    found_keyword = False
+    for keyword in ["LOT", "SN", "S/N"]:
+        if keyword in part_and_lot_text:
+            split_text = part_and_lot_text.split(keyword)
+            found_keyword = True
+            break
 
-	# IF THAT FAILS, SPLIT ON WHITESPACE
-	else:
-		split_text = part_and_lot_text.split()
+    # IF THAT FAILS, SPLIT ON WHITESPACE
+    if not found_keyword:
+        split_text = part_and_lot_text.split(None, 1)
 
-	# STRIP ALL NON-ALPHANUMERIC CHARACTERS OFF END OF PART AND BEGINNING OF LOT
-	if len(split_text) > 1:
-		part_full_text = split_text[0]
-		lot_full_text = split_text[1]
+    # # TRY TO SPLIT VIA WORD 'LOT'
+    # if "LOT" in part_and_lot_text:
+    # 	split_text = part_and_lot_text.split('LOT')
 
-		if len(part_full_text) > 1:
-			while not part_full_text[-1].isalnum():
-				part_full_text = part_full_text[:-1]
+    # # TRY TO SPLIT VIA WORD 'SN'
+    # elif "SN" in part_and_lot_text:
+    # 	split_text = part_and_lot_text.split('SN')
 
-		if len(lot_full_text) > 1:
-			while lot_full_text and not lot_full_text[0].isalnum():
-				lot_full_text = lot_full_text[1:]
+    # # TRY TO SPLIT VIA WORD 'S/N'
+    # elif "S/N" in part_and_lot_text:
+    # 	split_text = part_and_lot_text.split('S/N')
 
-			if len(lot_full_text.split()) > 1:
-				extra = "".join(lot_full_text.split()[1:])
-				lot_full_text = lot_full_text.split()[0]
+    # # IF THAT FAILS, SPLIT ON WHITESPACE
+    # else:
+    # 	split_text = part_and_lot_text.split()
 
-		part = part_full_text
-		lot = lot_full_text
-	else:
-		part = split_text[0]
-		lot = ""
+    # STRIP ALL NON-ALPHANUMERIC CHARACTERS OFF END OF PART AND BEGINNING OF LOT
+    if len(split_text) > 1:
+        part_full_text = split_text[0]
+        lot_full_text = (split_text[1])
 
-	return part, lot, extra
+        if len(part_full_text) > 1:
+            while not part_full_text[-1].isalnum():
+                part_full_text = part_full_text[:-1]
+
+        if len(lot_full_text) > 1:
+            while lot_full_text and not lot_full_text[0].isalnum():
+                lot_full_text = lot_full_text[1:]
+
+            if len(lot_full_text.split()) > 1:
+                extra = " ".join(lot_full_text.split()[1:])
+                lot_full_text = lot_full_text.split()[0]
+
+        part = part_full_text
+        lot = lot_full_text
+    else:
+        part = split_text[0]
+        lot = ""
+
+    return part, lot, extra
 
 def separate_serial_number_and_revision(serial_number_and_revision_text):
 	serial_number = ""
@@ -102,3 +122,6 @@ def get_build_name_with_suffix(build_name, block_engraving, custom_build_suffix)
 	build_name_with_suffix = build_name + "_" + build_revision_suffix
 
 	return build_name_with_suffix
+
+
+

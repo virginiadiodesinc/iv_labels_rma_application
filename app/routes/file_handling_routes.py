@@ -60,30 +60,37 @@ def populate_info_from_build_file():
 
 		diode_1_full_text = build_dict.get("diode_1", "")
 		diode_1_name, diode_1_lot, diode_1_extra = su.separate_part_and_lot(diode_1_full_text)
+		diode_1_lot = diode_1_lot + " " + diode_1_extra
 		diode_1_quantity = build_dict.get("diode_1_chip_count")
 
 		circuit_1_full_text = build_dict.get("circuit_1", "")
 		circuit_1_name, circuit_1_lot, circuit_1_extra = su.separate_part_and_lot(circuit_1_full_text)
+		circuit_1_lot = circuit_1_lot + " " + circuit_1_extra
 
 		filter_1_full_text = build_dict.get("filter_1", "")
 		filter_1_name, filter_1_lot, filter_1_extra = su.separate_part_and_lot(filter_1_full_text)
+		filter_1_lot = filter_1_lot + " " + filter_1_extra
 
 		diode_2_full_text = build_dict.get("diode_2", "")
 		diode_2_name, diode_2_lot, diode_2_extra = su.separate_part_and_lot(diode_2_full_text)
+		diode_2_lot = diode_2_lot + " " + diode_2_extra
 		diode_2_quantity = build_dict.get("diode_2_chip_count")
+
 
 		circuit_2_full_text = build_dict.get("circuit_2", "")
 		circuit_2_name, circuit_2_lot, circuit_2_extra = su.separate_part_and_lot(circuit_2_full_text)
+		circuit_2_lot = circuit_2_lot + " " + circuit_2_extra
 
 		filter_2_full_text = build_dict.get("filter_2", "")
 		filter_2_name, filter_2_lot, filter_2_extra = su.separate_part_and_lot(filter_2_full_text)
+		filter_2_lot = filter_2_lot + " " + filter_2_extra
 
 		pcb_full_text = build_dict.get("pcb_info", "")
 		pcb_name, pcb_lot, pcb_extra = su.separate_part_and_lot(pcb_full_text)
+		pcb_lot = pcb_lot + " " + pcb_extra
 
 		mmic_name = build_dict.get("mmic_name", "")
 		mmic_lot = build_dict.get("mmic_lot", "")
-
 
 		part_rows = [
 			{"part_name": diode_1_name, "quantity": diode_1_quantity, "part_type": "DIODE", "part_lot": diode_1_lot},
