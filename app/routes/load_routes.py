@@ -8,6 +8,7 @@ from app.db.database import db_session
 from pathlib import Path
 from app.db.models import Build_Info, Build_Parts, Notes, IV_Info, Polarity, Note_Type, Yellow_Flags
 from app.services import parts_service
+from sqlalchemy import desc, asc
 
 load_bp = Blueprint("load", __name__)
 
@@ -43,11 +44,11 @@ def select_iv_from_db():
     iv_list = []
     if not missing_forms:
         if search_by == "Block ID":
-            iv_list = queries.get_table_entries(db_session, IV_Info, build_id=build_id, limit=int(max_responses))
+            iv_list = queries.get_table_entries(db_session, IV_Info, build_id=build_id, limit=int(max_responses), sort=IV_Info.iv_date.desc().nulls_last())
         elif search_by == "Build Name":
-            iv_list = queries.get_table_entries(db_session, IV_Info, build_name=build_name, limit=int(max_responses))
+            iv_list = queries.get_table_entries(db_session, IV_Info, build_name=build_name, limit=int(max_responses), sort=IV_Info.iv_date.desc().nulls_last())
         elif search_by == "Diode":
-            iv_list = queries.get_table_entries(db_session, IV_Info, diode=diode_name, limit=int(max_responses))
+            iv_list = queries.get_table_entries(db_session, IV_Info, diode=diode_name, limit=int(max_responses), sort=IV_Info.iv_date.desc().nulls_last())
         
     for iv in iv_list:
         iv.iv_path_stem = Path(iv.iv_file_path).stem

@@ -18,13 +18,16 @@ def add_table_entry(db_session, model, **data):
 
 
 # READ
-def get_table_entries(db_session, model, limit=None, **conditions):
+def get_table_entries(db_session, model, limit=None, sort=None, **conditions):
 	query = select(model)
 	for attribute, value in conditions.items():
 		if hasattr(model, attribute):
 			query = query.where(getattr(model, attribute) == value)
 
-	if limit != None:
+	if sort is not None:
+		query = query.order_by(sort)
+
+	if limit is not None:
 		result_limit = int(limit)
 		query = query.limit(result_limit)
 		

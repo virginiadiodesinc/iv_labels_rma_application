@@ -360,9 +360,9 @@ def populate_iv_from_db():
     }
 
     iv_population_dict = {
-        "block_name": build_info.get("iv-block-engraving"),
-        "build_sn": build_info.get("iv-block-sn"),
-        "build_revision": build_info.get("iv-block-revision"),
+        "block_name": iv_info_dict["build_id"].split()[0],
+        "build_sn": iv_info_dict["build_id"].split()[1],
+        "build_revision": iv_info_dict["build_id"].split()[2],
         "diode": iv_info_dict["diode"],
         "diode_lot": iv_info_dict["diode_lot"],
         "circuit": iv_info_dict["circuit"],

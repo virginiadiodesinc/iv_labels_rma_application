@@ -1,7 +1,11 @@
+from pathlib import Path
+
 from sqlalchemy import create_engine, inspect, text
 from app.db.database import Base
+from app.db.database import db_session
 from app.db.config import COMPONENT_DB_FILE
-import app.db.models
+import app.db.models as models
+import app.db.queries as queries
 
 engine = create_engine(f"sqlite:///{COMPONENT_DB_FILE}")  # adjust path
 
@@ -24,4 +28,14 @@ def add_missing_columns(engine, base):
                 print(ddl)
                 conn.execute(text(ddl))
 
-add_missing_columns(engine, Base)
+def add_build_name_to_ivs():
+    ivs_without_build_names = queries.get_table_entries(db_session, models.IV_Info, limit = None, build_name = None)
+    for iv in ivs_without_build_names:
+        file_path = Path(iv.iv_file_path).name
+        build_name = file_path.split('_')[0]
+        update = {"build_name": build_name}
+        queries.update_table_entry(db_session, models.IV_Info, iv.iv_id, **update)
+
+    db_session.commit()
+
+add_build_name_to_ivs()

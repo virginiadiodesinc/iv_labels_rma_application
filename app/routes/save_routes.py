@@ -88,7 +88,6 @@ def _handle_save(route_name, red_flag_checks, yellow_flag_checks, orchestrator_f
     if print_label and print_fn:
         print_fn(request.form)
 
-
     return render_template("partials/generic/save-success.html"), 200
 
 
@@ -113,7 +112,6 @@ def save_pb1_info():
         save_orchestrator.save_pb1_info,
         print_fn=print_service.print_pb1_label,
         collects_parts=True,
-        build_name_key="pb1_build_name"
     )
 
 
@@ -126,7 +124,6 @@ def save_pb2_info():
         save_orchestrator.save_pb2_info,
         print_fn=print_service.print_pb2_label,
         collects_parts=True,
-        build_name_key="pb2_build_name"
     )
 
 

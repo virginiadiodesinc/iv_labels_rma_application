@@ -1,5 +1,5 @@
 import uuid
-from flask import Blueprint, request, render_template
+from flask import Blueprint, current_app, request, render_template
 from app.services import db_service
 from app.services import save_orchestrator
 from app.services import parts_service
@@ -252,7 +252,7 @@ def save_section():
                 return show_error(str(result.error))
             return show_error(f"Save failed ({result.failure_cause}). The database was not changed.")
         if result.warning:
-            print(result.warning)
+            current_app.logger.warning(result.warning)
 
     return _render_row(db_service.get_build(block_id), open_section=section_name)
 
