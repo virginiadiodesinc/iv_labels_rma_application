@@ -14,7 +14,6 @@ from app import config
 import webview
 from pathlib import Path
 
-current_iv_file_directory = config.iv_file_directory
 
 BUILD_FILE_MAX_CHARACTER_COUNTS = [
     54, 15, 10, 7, 10, 130, 44, 3, 8, 16, 48, 24, 24, 26, 26, 50, 48, 48, 44, 3, 8, 16, 48, 24, 24, 26, 26, 50, 48, 48
@@ -131,8 +130,8 @@ def choose_iv_file_path(canonical: dict, iv_file_directory: str) -> str:
         directory=iv_file_directory
         )
     selected_path = str(Path(selected_path[0]))
-    current_iv_file_directory = str(Path(selected_path).parent)
-    return selected_path, current_iv_file_directory
+    config.current_iv_file_directory = str(Path(selected_path).parent)
+    return selected_path, config.current_iv_file_directory
 
 
 def save_iv_file(canonical: dict, vup_list: list, vdown_list: list, isource_list: list, iv_file_path: str) -> str:

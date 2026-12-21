@@ -3,6 +3,7 @@ import os
 app_root_directory = os.path.dirname(os.path.abspath(__file__))
 
 iv_file_directory = os.path.abspath('I:/')
+current_iv_file_directory = os.path.abspath('I:/')
 block_file_directory = os.path.abspath('K:/block')
 build_file_directory = os.path.abspath('K:/build')
 heat_data_directory = os.path.abspath('I:/Heat Data')

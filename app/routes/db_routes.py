@@ -8,6 +8,7 @@ from app.db import JB2_queries as jb2
 from pathlib import Path
 import plotly.express as px
 import pandas as pd
+from app import config
 
 db_bp = Blueprint("db", __name__)
 
@@ -312,6 +313,8 @@ def populate_iv_from_db():
         column.name: getattr(iv, column.name)
         for column in iv.__table__.columns
     }
+
+    config.current_iv_file_directory = str(Path(iv_info_dict['iv_file_path']).parent)
 
     source_values = pp.clean_string_or_list_values(iv_info_dict['current_ua'], conversion_factor=-6)
     measure_values_up = pp.clean_string_or_list_values(iv_info_dict['voltage_up_mv'], conversion_factor=-3)

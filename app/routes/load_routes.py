@@ -10,6 +10,7 @@ from app.db.models import Build_Info, Build_Parts, Notes, IV_Info, Polarity, Not
 from app.services import parts_service
 from sqlalchemy import desc, asc
 
+
 load_bp = Blueprint("load", __name__)
 
 @load_bp.post("/select_iv_from_db/")

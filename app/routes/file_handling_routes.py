@@ -20,7 +20,6 @@ from app.db.models import Note_Type
 
 file_bp = Blueprint("file", __name__)
 
-iv_file_directory = config.iv_file_directory
 block_file_directory = config.block_file_directory
 build_file_directory = config.build_file_directory
 
@@ -248,13 +247,13 @@ def upload_iv_file():
 	path = webview.windows[0].create_file_dialog(
 		webview.FileDialog.OPEN,
 		allow_multiple=False,
-		directory=iv_file_directory,
+		directory=config.current_iv_file_directory,
 		file_types= ('IV Files (*.iv)', 'All Files (*.*)')
 		)
 	if not path:
 		path = [""]
 	else:
-		iv_file_directory = os.path.dirname(path[0])
+		config.current_iv_file_directory = os.path.dirname(path[0])
 
 	return render_template("partials/iv-page/iv-file-upload.html", file_path=path[0])
 
