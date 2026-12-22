@@ -202,7 +202,7 @@ def save_iv_info():
         current_app.logger.error(result)
         return render_template("partials/generic/save-error.html", failure_cause=result.failure_cause), 200
 
-    return render_template("partials/generic/save-success.html"), 200
+    return render_template("partials/generic/save-success.html", iv_saved=True), 200
 
 
 # The per-SN form copy overwrites this input with each generated SN.

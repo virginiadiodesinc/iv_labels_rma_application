@@ -14,3 +14,11 @@
         </button>
     </div>
 </div>
+
+{% if iv_saved %}
+<span id="iv-saved-reminder" hx-swap-oob="true">
+	<strong>
+		This IV Has Been Saved!
+	</strong>
+</span>
+{% endif %}

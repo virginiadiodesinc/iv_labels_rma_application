@@ -247,8 +247,7 @@ def save_iv_info(canonical: dict, vup_list: list, vdown_list: list, isource_list
     )
 
     try:
-        global current_iv_file_directory
-        iv_file_path, config.current_iv_file_directory = file_service.choose_iv_file_path(canonical, current_iv_file_directory)
+        iv_file_path, config.current_iv_file_directory = file_service.choose_iv_file_path(canonical, config.current_iv_file_directory)
     except Exception as e:
         traceback.print_exc()
         db_service.roll_back_db_changes()

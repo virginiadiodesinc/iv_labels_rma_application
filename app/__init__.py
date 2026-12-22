@@ -44,7 +44,7 @@ def create_app():
 		build_routes, db_routes, file_handling_routes, 
 		iv_routes, jb2_routes, page_loading_routes, 
 		printing_routes, save_routes, delete_routes, 
-		load_routes, data_comparison_routes,
+		load_routes, data_comparison_routes, form_routes
 	)
 	
 	app.register_blueprint(build_routes.build_bp)
@@ -58,6 +58,7 @@ def create_app():
 	app.register_blueprint(delete_routes.delete_bp)
 	app.register_blueprint(load_routes.load_bp)
 	app.register_blueprint(data_comparison_routes.data_bp)
+	app.register_blueprint(form_routes.form_bp)
 
 	from app.db.database import db_session, engine, Base
 	from sqlalchemy import inspect

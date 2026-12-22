@@ -1,5 +1,5 @@
 const PART_TYPE_ORDER = ["MMIC", "DIODE", "PCB", "CIRCUIT", "FILTER MESH", "VAC",
-						 "MA PARTS", "MISC", "CONNECTOR", "BCMESH", "SP OTHER",
+						"MA PARTS", "MISC", "CONNECTOR", "BCMESH", "SP OTHER",
 						"FILTER", "CABLE", "INVENTORY", "PMP", "NA"];
 const NOTE_TYPE_ORDER = ["REWORK_SUMMARY", "CURRENT_TEST", "FAST_CART_NUMBER", "CAPA_NUMBER", "JOB_NUMBER", "GENERIC"];
 const ILLEGAL_FILENAME_CHARACTERS = ['<', '>', ':', '"', '/', '\\', '|', '?', '*'];
@@ -320,16 +320,16 @@ document.addEventListener("htmx:beforeSwap", function (event) {
 
 
 document.addEventListener("htmx:afterSwap", function (event) {
-    const target = event.detail.target;
+	const target = event.detail.target;
 
-        if (!target || target.id !== "generic-popup") {
-        return;
-    }
-    const popup = document.getElementById("generic-popup");
+		if (!target || target.id !== "generic-popup") {
+		return;
+	}
+	const popup = document.getElementById("generic-popup");
 
-    const yellowFlagsFound = popup.dataset.yellowFlagsFound === "true";
+	const yellowFlagsFound = popup.dataset.yellowFlagsFound === "true";
 
-    addTimerToConfirmPageIfYellowFlagsFound(yellowFlagsFound);
+	addTimerToConfirmPageIfYellowFlagsFound(yellowFlagsFound);
 });
 
 
@@ -397,17 +397,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 document.addEventListener("click", async (e) => {
-    const link = e.target.closest(".open-file");
-    if (!link) return;
-    e.preventDefault();
+	const link = e.target.closest(".open-file");
+	if (!link) return;
+	e.preventDefault();
 
-    const r = await fetch("/open_file", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({path: link.dataset.path})
-    });
-    const data = await r.json();
-    if (!data.ok) alert(data.error);
+	const r = await fetch("/open_file", {
+		method: "POST",
+		headers: {"Content-Type": "application/json"},
+		body: JSON.stringify({path: link.dataset.path})
+	});
+	const data = await r.json();
+	if (!data.ok) alert(data.error);
 });
 
 
@@ -420,3 +420,8 @@ async function openFile(name) {
 	const data = await r.json();
 	if (!data.ok) alert(data.error);
 }
+
+
+document.addEventListener("openGoogleForm", (e) => {
+	window.open(e.detail.url, "_blank", "noopener");
+});
