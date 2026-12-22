@@ -33,7 +33,9 @@ def create_app():
 		start = time.time()
 		app.config["doc_001_table"] = doc_index.build_doc_table(config.doc_001_url)
 		app.logger.info(f"Doc table built in {time.time() - start:.2f}s")
+		print(f"Doc table built in {time.time() - start:.2f}s")
 	except Exception:
+		print("Failed to build doc table")
 		logging.exception("Failed to build doc table")
 		app.logger.info("Failed to build doc table")
 		app.config["doc_001_url"] = None
@@ -62,11 +64,15 @@ def create_app():
 
 	Base.metadata.create_all(bind=engine)
 	app.logger.info("Database created.")
+	print("Database created.")
 
 	inspector = inspect(engine)
 
 	app.logger.info("Database initialized.")
 	app.logger.info("Tables: " + str(inspector.get_table_names()))
+
+	print("Database initialized.")
+	print("Tables: " + str(inspector.get_table_names()))
 
 	# session teardown
 	@app.teardown_appcontext
