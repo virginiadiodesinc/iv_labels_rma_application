@@ -5,9 +5,9 @@ from app.services import field_registry as fr
 
 form_bp = Blueprint("form", __name__)
 
-BUILD_NAME_FORM_URL = "https://docs.google.com/forms/d/1Deleunv3-hgynyC_IkMiaI2H9pNxJwLla-dk_uUm0T4/prefill"
+BUILD_NAME_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSehg1PE2cJoeuu5bt1RSSUdZJSZbNt0eep5bOiPkIJVG6tAoA/viewform"
 BUILD_NAME_FIELD_MAP = {
-    "full_build_name": "entry.1659457127"
+    "full_build_name": "entry.794393829"
 }
 
 @form_bp.post("/submit_build_name_request_form/")

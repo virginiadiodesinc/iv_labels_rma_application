@@ -13,17 +13,25 @@ def build_doc_table(url):
     r = session.get(url, timeout=10)
     r.raise_for_status()
     data = r.json()
+    
     return pd.DataFrame(data["files"])
 
 
 def get_file_path_from_doc_name(doc_name, doc_df):
     """Get a matching file path based on the document name provided"""
     # "VDI-484 WRX3 Assembly.xlsx.vdilink" is the expected string format
+    if '/' in doc_name:
+        doc_name = doc_name.split('/')[-1]
+    elif '\\' in doc_name:
+        doc_name = doc_name.split('\\')[-1]
+                                      
     if not isinstance(doc_name, str):
         return None
+
     parts = doc_name.split()
     if not parts:
         return None
+
     vdi_doc_number = parts[0]
     matches = doc_df[doc_df['number'] == vdi_doc_number]
     if matches.empty:

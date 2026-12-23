@@ -50,6 +50,7 @@ def get_individual_jb2_part_info():
 	
 	return render_template("partials/search/searched-part-list.html", searched_part=part)
 
+
 @jb2_bp.get("/get_jb2_bom_from_build_name/")
 def get_jb2_bom_from_build_name():
 	"""Populates a JB2 BOM from a given build name

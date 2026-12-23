@@ -397,3 +397,78 @@ def get_associated_files(part_name):
         associated_files.append(row[1])
 
     return(associated_files)
+
+
+def inspect_part_files(conn, part_name):
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM PartFiles WHERE PartNo = ?;", (part_name,))
+    columns = [(c[0], c[1].__name__) for c in cursor.description]
+
+    for row in cursor.fetchall():
+        print("-" * 60)
+        for (name, type_name), value in zip(columns, row):
+            size = len(value) if isinstance(value, (bytes, str)) else ""
+            print(f"{name} ({type_name}) {size}: {repr(value)[:300]}")
+
+    # Contents may live in a separate table, so look for likely columns
+    cursor.execute("""
+        SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE
+        FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE DATA_TYPE IN ('varbinary', 'image')
+           OR COLUMN_NAME LIKE '%file%'
+           OR COLUMN_NAME LIKE '%path%'
+        ORDER BY TABLE_NAME, COLUMN_NAME;
+    """)
+    print("\nCandidate columns elsewhere:")
+    for r in cursor.fetchall():
+        print(f"{r.TABLE_NAME}.{r.COLUMN_NAME} ({r.DATA_TYPE})")
+
+
+def inspect_links(conn, part_name):
+    cur = conn.cursor()
+
+    def columns(table):
+        cur.execute("""SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+                       WHERE TABLE_NAME = ?;""", (table,))
+        return [r[0] for r in cur.fetchall()]
+
+    def show(table, key, value):
+        cur.execute(f"SELECT * FROM [{table}] WHERE [{key}] = ?;", (value,))
+        names = [c[0] for c in cur.description]
+        rows = cur.fetchall()
+        print(f"\n  {table}.{key} = {value!r}: {len(rows)} row(s)")
+        for row in rows:
+            for name, val in zip(names, row):
+                if "secret" in name.lower() and val:
+                    val = f"<hidden, {len(val)} chars>"
+                print(f"    {name}: {val!r}")
+
+    repo_cols, doc_cols = columns("Repository"), columns("DocumentControl")
+    print("Repository columns:", repo_cols)
+    print("DocumentControl columns:", doc_cols)
+
+    repo_key = next((c for c in repo_cols if c.lower().replace("_", "")
+                     in ("repositoryid", "id")), None)
+    doc_key = next((c for c in doc_cols if c.lower().replace("_", "")
+                    in ("docnumber", "documentnumber", "docno", "documentno")), None)
+
+    cur.execute("""SELECT FileName, DocNumber, RepositoryID
+                   FROM PartFiles WHERE PartNo = ?;""", (part_name,))
+    for f in cur.fetchall():
+        print("\n" + "=" * 60)
+        print(f.FileName, "|", f.DocNumber)
+        if repo_key and f.RepositoryID is not None:
+            show("Repository", repo_key, f.RepositoryID)
+        if doc_key and f.DocNumber:
+            show("DocumentControl", doc_key, f.DocNumber)
+
+
+
+inspect_links(pyodbc.connect(
+            'DRIVER={ODBC Driver 18 for SQL Server};'
+            'SERVER=10.1.10.31,1433;'
+            'DATABASE=VDI-JB2;'
+            'UID=python;'
+            r'PWD=3s0brK09%iPS$6o9^h%W;'
+            'Encrypt=yes;TrustServerCertificate=yes;'
+        ), "VDI12.0IAMC-HP-M3")
